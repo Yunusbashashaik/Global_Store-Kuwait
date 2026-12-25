@@ -6,7 +6,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
-import { createPool, withVerifiedTlsRetry, createSchema, validateService, validateSettings, getSettings } from '../src/mysql/store.js';
+import { createPool, createSchema, validateService, validateSettings, getSettings } from '../src/mysql/store.js';
 import { createApp, importState, checkKuwaitTarget } from '../src/mysql/app.js';
 import { hashPassword, verifyPassword } from '../src/mysql/auth.js';
 import { seasonalParticleCount, winterSnowflakeCount } from '../../shared/seasonal.js';
@@ -325,19 +325,23 @@ test('MySQL verifies TLS identity and never downgrades on invalid CA configurati
   assert.throws(() => createPool({ ...env, DB_SSL_CA: 'invalid' }), /DB_SSL_CA/);
 });
 
-test('only blocked key retrieval can upgrade a handshake and SQL is never replayed', async () => {
-  let attempts = 0, writes = 0, releases = 0;
-  const blocked = Object.assign(new Error('blocked'), { code: 'PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED' });
-  const primary = { async getConnection() { attempts++; throw blocked; } };
-  const secure = { async getConnection() { return {
-    execute() { writes++; throw blocked; }, query() { return 'ok'; }, release() { releases++; }
-  }; } };
-  const pool = withVerifiedTlsRetry(primary, () => secure);
-  await assert.rejects(pool.execute('test'), /blocked/);
-  assert.equal(await pool.query('test'), 'ok');
-  assert.deepEqual([attempts, writes, releases], [1, 1, 2]);
-  const denied = withVerifiedTlsRetry({ getConnection() { throw new Error('denied'); } }, () => secure);
-  await assert.rejects(denied.query('test'), /denied/);
+test('managed connections use native pooling and only an explicit trusted name enables SNI', async () => {
+  const env = { DB_HOST: '127.0.0.1', DB_USER: 'test', DB_PASSWORD: 'fixture', DB_NAME: 'fixture_test' };
+  const pool = createPool(env);
+  assert.ok(!pool.pool.config.connectionConfig.ssl);
+  assert.ok(!pool.pool.config.connectionConfig.allowPublicKeyRetrieval);
+  assert.equal(Object.hasOwn(pool, 'getConnection'), false);
+  await pool.end();
+  for (const name of ['*.example.org', '127.0.0.1', 'ftp://example.org']) {
+    assert.throws(() => createPool({ ...env, DB_TLS_SERVERNAME: name }), /DB_TLS_SERVERNAME/);
+  }
+  const secure = createPool({ ...env, DB_TLS_SERVERNAME: 'db.example.org' });
+  const config = secure.pool.config.connectionConfig;
+  assert.equal(config.host, 'db.example.org');
+  assert.equal(typeof config.stream, 'function');
+  assert.equal(config.ssl.verifyIdentity, true);
+  assert.equal(config.ssl.rejectUnauthorized, true);
+  await secure.end();
 });
 
 test('a database outage produces a safe 503 during sign-in and health checks', async () => {

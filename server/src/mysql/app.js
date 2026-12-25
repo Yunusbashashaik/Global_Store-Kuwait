@@ -318,5 +318,15 @@ export async function startServer() {
     }
     console.log('Global Store started with MySQL; automatic catalog imports disabled.');
     return app;
-  } catch (error) { await pool.end(); throw error; }
+  } catch (error) {
+    await pool.end();
+    // Avoid dumping certificate chains and connection details in hosting logs.
+    if (error.code === 'ERR_TLS_CERT_ALTNAME_INVALID') {
+      throw new Error('ERR_TLS_CERT_ALTNAME_INVALID: confirm DB_TLS_SERVERNAME with the database provider.');
+    }
+    if (error.code === 'PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED') {
+      throw new Error('PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED: request the trusted MySQL caching_sha2_password public PEM from the provider for DB_SERVER_PUBLIC_KEY.');
+    }
+    throw error;
+  }
 }

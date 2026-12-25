@@ -47,6 +47,8 @@ When the original SQLite file is unavailable on redeploy, use this route only wi
 
 For PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED, leave the injected connection credentials and the catalog alone. Confirm the endpoint configuration with GoDaddy. Test in Preview first.
 
+- The default uses the hosting credentials alone. There is no automatic TLS retry. Leave DB_SSL, DB_SSL_CA and DB_TLS_SERVERNAME unset for platform-managed connections.
+- For direct TLS through an injected private IP, only set DB_TLS_SERVERNAME to the exact DNS name independently confirmed by the provider for this instance. This enables verified TLS and keeps the TCP destination unchanged. Never guess this value from logs.
 - If the database endpoint supports direct MySQL TLS with a matching hostname, use DB_SSL=true. If required, put GoDaddy's trusted PEM CA certificate in DB_SSL_CA. Providing the CA also enables verified TLS.
 - If the managed endpoint requires a non-TLS client connection, obtain its MySQL caching_sha2_password RSA public key from GoDaddy over a trusted channel and set DB_SERVER_PUBLIC_KEY to that PEM. This protects the password exchange only. Keep DB_SSL_CA unset and DB_SSL unset for this mode. Update the key when the host rotates it.
 - PEM values can use real line breaks or literal backslash-n sequences. Never paste a private key. TLS takes precedence. Do not enable unverified key retrieval or disable certificate validation.

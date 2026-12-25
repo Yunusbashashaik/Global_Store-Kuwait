@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import { connect, isIP } from 'node:net';
 import mysql from 'mysql2/promise';
 import { createPublicKey, X509Certificate } from 'node:crypto';
 import { DEFAULT_SETTINGS } from '../config/defaults.js';
@@ -8,13 +9,25 @@ import { isSeasonalSettings, normalizeSeasonalSettings } from '../../../shared/s
 // GoDaddy secrets may contain literal backslash-n sequences instead of line breaks.
 function connectionSecurity(env) {
   const pem = value => value.trim().replaceAll('\\n', '\n');
-  if (env.DB_SSL === 'true' || env.DB_SSL_CA) {
+  if (env.DB_SSL === 'true' || env.DB_SSL_CA || env.DB_TLS_SERVERNAME) {
+    if (env.DB_SERVER_PUBLIC_KEY) throw new Error('Choose either verified TLS or DB_SERVER_PUBLIC_KEY.');
+    const name = env.DB_TLS_SERVERNAME;
+    if (name && (name.length > 253 || isIP(name) || !name.split('.').every(label =>
+      /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)))) {
+      throw new Error('DB_TLS_SERVERNAME must be the DNS name confirmed by the database provider.');
+    }
     const ssl = { rejectUnauthorized: true, verifyIdentity: true };
     if (env.DB_SSL_CA) {
       const ca = pem(env.DB_SSL_CA);
       try { new X509Certificate(ca); }
       catch { throw new Error('DB_SSL_CA must contain the trusted MySQL CA certificate in PEM format.'); }
       ssl.ca = ca;
+    }
+    // mysql2 uses host for SNI and certificate validation. Keep the TCP route
+    // on the injected private endpoint even when its certificate uses a DNS name.
+    if (name) {
+      const host = env.DB_HOST, port = Number(env.DB_PORT || 3306);
+      return { ssl, host: name, stream: () => connect({ host, port, keepAlive: true, noDelay: true }) };
     }
     return { ssl };
   }
@@ -41,46 +54,8 @@ export function createPool(env = process.env) {
     user: env.DB_USER, password: env.DB_PASSWORD, charset: 'utf8mb4', timezone: 'Z',
     connectionLimit: 10, multipleStatements: false,
     ...connectionSecurity(env) };
-  const pool = mysql.createPool(options);
-  if (options.ssl || options.serverPublicKey) return pool;
-  return withVerifiedTlsRetry(pool, () => mysql.createPool({
-    ...options, ssl: { rejectUnauthorized: true, verifyIdentity: true }
-  }));
-}
-
-// Retry only the handshake, before any SQL has run. Never replay writes or
-// transactions. Once verified TLS succeeds all new checkouts use that pool.
-export function withVerifiedTlsRetry(primary, createTlsPool) {
-  let secure, upgraded = false;
-  async function getConnection() {
-    if (!upgraded) {
-      try { return await primary.getConnection(); }
-      catch (err) {
-        if (err.code !== 'PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED') throw err;
-      }
-    }
-    secure ??= createTlsPool();
-    try {
-      const connection = await secure.getConnection();
-      upgraded = true;
-      return connection;
-    } catch (err) {
-      if (!upgraded) console.error('MySQL full authentication required. Verified TLS failed:', err.code || err.name);
-      throw err;
-    }
-  }
-  async function run(method, args) {
-    const connection = await getConnection();
-    try { return await connection[method](...args); }
-    finally { connection.release(); }
-  }
-  return {
-    pool: primary.pool,
-    getConnection,
-    query: (...args) => run('query', args),
-    execute: (...args) => run('execute', args),
-    end: () => Promise.all([primary.end(), secure?.end()])
-  };
+  // The managed endpoint must never trigger a second, app-initiated TLS handshake.
+  return mysql.createPool(options);
 }
 
 export async function createSchema(db) {
