@@ -1,3 +1,4 @@
+import { isSeasonalSettings, normalizeSeasonalSettings } from "../../../shared/seasonal.js";
 import { persistAdminState } from "../db/persist.js";
 import { getDb } from "../db/connection.js";
 import { DEFAULT_SETTINGS } from "../config/defaults.js";
@@ -45,6 +46,7 @@ export function replaceAllSettings(settings = {}) {
 
 export function getAllSettings() {
   return {
+    seasonal: normalizeSeasonalSettings(getSetting("seasonal")),
     complaintEmail: getSetting("complaintEmail", DEFAULT_SETTINGS.complaintEmail),
     whatsappNumbers: getSetting(
       "whatsappNumbers",
@@ -59,6 +61,10 @@ export function getAllSettings() {
 }
 
 export function updateSettings(patch = {}, options = {}) {
+  if (patch.seasonal !== undefined) {
+    if (!isSeasonalSettings(patch.seasonal)) throw new Error("Invalid seasonal settings");
+    setSetting("seasonal", normalizeSeasonalSettings(patch.seasonal));
+  }
   if (typeof patch.complaintEmail === "string") {
     const email = patch.complaintEmail.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

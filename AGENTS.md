@@ -1,4 +1,8 @@
 # AGENTS.md
+## Kuwait MySQL production mode
+
+See MYSQL-KUWAIT.md for the GoDaddy cutover. With DB_ENGINE=mysql, app.js starts server/src/mysql/app.js. Keep the Kuwait database separate. Never sync, seed or restore catalog snapshots automatically in MySQL mode. The initial SQLite migration is guarded by a database marker. All SQLite/JSON instructions below concern pre-cutover storage only. Use an isolated disposable database ending in _test for database integration tests.
+
 
 ## Cursor Cloud specific instructions
 

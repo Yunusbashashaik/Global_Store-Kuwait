@@ -13,7 +13,7 @@ export default function ServiceIcon({ service, size = "md" }) {
   useEffect(() => {
     setIndex(0);
     setFailed(false);
-  }, [service.id, service.imageUrl, service.imageData, service.updatedAt]);
+  }, [service.id, service.imageSrc, service.imageUrl, service.imageData, service.updatedAt]);
 
   const imageUrl = !failed ? candidates[index] : null;
 
@@ -31,7 +31,7 @@ export default function ServiceIcon({ service, size = "md" }) {
             className="service-icon-img"
             src={imageUrl}
             alt=""
-            loading="eager"
+            loading="lazy"
             decoding="async"
             onError={() => {
               setIndex((current) => {

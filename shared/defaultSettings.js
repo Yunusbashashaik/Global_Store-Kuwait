@@ -1,4 +1,6 @@
+import { DEFAULT_SEASONAL } from "./seasonal.js";
 export const DEFAULT_SETTINGS = {
+  seasonal: { ...DEFAULT_SEASONAL },
   complaintEmail: "global2stor2@gmail.com",
   whatsappNumbers: ["923228791573", "923014968769"],
   aboutEn:

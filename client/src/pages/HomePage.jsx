@@ -3,20 +3,20 @@ import CatalogSearchBar from "../components/CatalogSearchBar.jsx";
 import ServicesSection from "../components/ServicesSection.jsx";
 import { UiIcon } from "../components/UiIcon.jsx";
 import ViewPlansModal from "../components/ViewPlansModal.jsx";
-import { SERVICES, fetchServices } from "../data/catalog.js";
+import { fetchServices } from "../data/catalog.js";
 import { cachedPublicServices } from "../lib/adminApi.js";
-import { wallpaperUrl } from "../data/serviceImages.js";
+import { categories, categoryOf } from "../data/categories.js";
 import { filterCatalog } from "../lib/filterCatalog.js";
 import { filterPublicServices } from "@shared/offers.js";
 
 export default function HomePage({ lang, t }) {
   const [services, setServices] = useState(
-    () => cachedPublicServices() || SERVICES,
+    () => cachedPublicServices(),
   );
   const [loadError, setLoadError] = useState("");
   const [plansService, setPlansService] = useState(null);
   const [query, setQuery] = useState("");
-  const wallpaper = wallpaperUrl();
+  const [category, setCategory] = useState("all");
 
   useEffect(() => {
     // Keep first paint at the hero — never auto-jump to Popular Subscriptions.
@@ -28,7 +28,9 @@ export default function HomePage({ lang, t }) {
 
   useEffect(() => {
     let cancelled = false;
+    let revision = 0;
     const load = (event) => {
+      const request = ++revision;
       const fromEvent = event?.detail?.services;
       if (Array.isArray(fromEvent)) {
         if (!cancelled) {
@@ -39,13 +41,13 @@ export default function HomePage({ lang, t }) {
       }
       fetchServices()
         .then((list) => {
-          if (!cancelled && Array.isArray(list)) {
+          if (!cancelled && request === revision && Array.isArray(list)) {
             setServices(list);
             setLoadError("");
           }
         })
         .catch(() => {
-          if (!cancelled) {
+          if (!cancelled && request === revision) {
             setLoadError(t.servicesLoadFallback);
           }
         });
@@ -59,8 +61,10 @@ export default function HomePage({ lang, t }) {
   }, [t.servicesLoadFallback]);
 
   const visibleServices = useMemo(
-    () => filterCatalog(filterPublicServices(services), query),
-    [services, query],
+    () => filterCatalog(filterPublicServices(services || []).filter(
+      item => category === "all" || categoryOf(item) === category
+    ), query),
+    [services, query, category],
   );
 
   const headline = t.heroHeadlineParts || {
@@ -78,7 +82,6 @@ export default function HomePage({ lang, t }) {
       <section
         className="hero-banner"
         id="top"
-        style={{ "--hero-wallpaper": `url(${wallpaper})` }}
       >
         <div className="hero-banner-media" aria-hidden="true" />
         <div className="container hero">
@@ -178,8 +181,16 @@ export default function HomePage({ lang, t }) {
               label={t.catalogSearchLabel}
             />
           </div>
+          <div className="catalog-filters" role="group" aria-label={lang === "ar" ? "فئة الخدمة" : "Service category"}>
+            {categories.map(({ id, en, ar }) => (
+              <button key={id} type="button" aria-pressed={category === id}
+                onClick={() => setCategory(id)}>
+                {lang === "ar" ? ar : en}
+              </button>
+            ))}
+          </div>
           {loadError ? <p className="catalog-note">{loadError}</p> : null}
-          {visibleServices.length ? (
+          {services === null ? null : visibleServices.length ? (
             <ServicesSection
               services={visibleServices}
               lang={lang}
@@ -188,7 +199,12 @@ export default function HomePage({ lang, t }) {
             />
           ) : (
             <p className="catalog-empty" role="status">
-              {query.trim() ? t.catalogSearchEmpty : t.catalogEmpty}
+              {query.trim() || category !== "all" ? t.catalogSearchEmpty : t.catalogEmpty}
+              {(query.trim() || category !== "all") && (
+                <button type="button" onClick={() => { setCategory("all"); setQuery(""); }}>
+                  {lang === "ar" ? "عرض الكل" : "Show all"}
+                </button>
+              )}
             </p>
           )}
         </div>

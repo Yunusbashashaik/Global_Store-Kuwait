@@ -1,4 +1,10 @@
-import { SERVICES } from "../data/catalog.js";
+function initialCatalog() {
+  try {
+    const list = JSON.parse(document.getElementById("initial-public-catalog")?.textContent || "null");
+    return Array.isArray(list) ? list : null;
+  } catch { return null; }
+}
+let latestCatalog = initialCatalog();
 
 const CATALOG_CACHE_KEY = "globalstores_services_v3";
 const API_BASE_KEY = "globalstores_api_base_v1";
@@ -7,6 +13,7 @@ function forCache(service) {
   if (!service || typeof service !== "object") return service;
   const next = { ...service };
   delete next.imageData;
+  if (next.imageSrc?.startsWith("data:")) delete next.imageSrc;
   const imageUrl = String(next.imageUrl || "");
   if (imageUrl.startsWith("data:") || imageUrl.startsWith("blob:")) {
     next.imageUrl = next.id ? `/api/services/${next.id}/image` : null;
@@ -22,7 +29,7 @@ function readCachedServices() {
   if (typeof window === "undefined") return null;
   try {
     const parsed = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY) || "null");
-    if (Array.isArray(parsed) && parsed.length) return parsed.map(sanitizeService);
+    if (Array.isArray(parsed)) return parsed.map(sanitizeService);
   } catch {
     /* ignore */
   }
@@ -31,7 +38,8 @@ function readCachedServices() {
 
 function writeCachedServices(services) {
   if (typeof window === "undefined") return;
-  if (!Array.isArray(services) || !services.length) return;
+  if (!Array.isArray(services)) return;
+  latestCatalog = services;
   try {
     localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(services.map(forCache)));
   } catch {
@@ -63,7 +71,7 @@ function writeCachedSettings(settings) {
 }
 
 export function cachedPublicServices() {
-  return readCachedServices();
+  return latestCatalog || readCachedServices();
 }
 
 export function cachedPublicSettings() {
@@ -379,11 +387,19 @@ export async function adminTranslate(token, text) {
   return data.text;
 }
 
-export async function fetchPublicServices() {
+let pendingCatalog;
+export function fetchPublicServices() {
+  if (!pendingCatalog) {
+    pendingCatalog = loadCatalog().finally(() => { pendingCatalog = null; });
+  }
+  return pendingCatalog;
+}
+
+async function loadCatalog() {
   if (await hasBackendApi()) {
     try {
       const data = await requestJson("/api/services");
-      if (Array.isArray(data.services) && data.services.length) {
+      if (Array.isArray(data.services)) {
         writeCachedServices(data.services);
         return data.services;
       }
@@ -391,9 +407,9 @@ export async function fetchPublicServices() {
       /* fall through to last live catalog, never baked defaults */
     }
   }
-  const cached = readCachedServices();
+  const cached = cachedPublicServices();
   if (cached) return cached;
-  return JSON.parse(JSON.stringify(SERVICES));
+  throw new Error("Catalog unavailable");
 }
 
 export async function fetchPublicSettings() {

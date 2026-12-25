@@ -1,4 +1,5 @@
 :root {
+  --wallpaper-image: url("./kuwait-wide.webp");
   --bg: #07111c;
   --bg-elevated: rgba(255, 255, 255, 0.08);
   --glass: rgba(255, 255, 255, 0.1);
@@ -15,8 +16,8 @@
   --whatsapp: #25d366;
   --radius: 22px;
   --radius-sm: 14px;
-  --font-en: "Plus Jakarta Sans", "Sora", system-ui, sans-serif;
-  --font-ar: "Tajawal", "Plus Jakarta Sans", sans-serif;
+  --font-en: "Plus Jakarta Sans Variable", "Sora", system-ui, sans-serif;
+  --font-ar: "Tajawal", "Plus Jakarta Sans Variable", sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --hover-lift: translateY(-4px);
   --glass-shadow:
@@ -89,8 +90,7 @@ button,
 .admin-service-btn,
 .lang-switch button,
 .header-icon-btn,
-.glass-modal-close,
-.fab {
+.glass-modal-close {
   transition:
     transform 0.3s var(--ease),
     background 0.3s var(--ease),
@@ -1201,7 +1201,7 @@ body.rtl .nav-dropdown-panel {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(90deg, rgba(2, 8, 20, 0.82) 0%, rgba(2, 10, 24, 0.5) 26%, rgba(3, 12, 30, 0.16) 46%, transparent 64%),
+    linear-gradient(90deg, rgba(2, 8, 20, 0.82) 0%, rgba(2, 10, 24, 0.68) 29%, rgba(3, 12, 30, 0.16) 46%, transparent 64%),
     var(--hero-wallpaper, var(--wallpaper-image, none));
   background-size: contain;
   background-position: center center;
@@ -2119,38 +2119,6 @@ body.rtl .catalog-header h2 {
   }
 }
 
-.fab {
-  position: fixed;
-  bottom: 1.25rem;
-  inset-inline-end: 1.25rem;
-  z-index: 30;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: linear-gradient(145deg, #34e076, var(--whatsapp));
-  color: #fff;
-  font-size: 1.6rem;
-  cursor: pointer;
-  box-shadow:
-    0 12px 28px rgba(37, 211, 102, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.fab svg {
-  width: 26px;
-  height: 26px;
-  display: block;
-}
-
-.fab:hover {
-  transform: scale(1.08) translateY(-2px);
-  box-shadow: 0 16px 34px rgba(37, 211, 102, 0.42);
-}
-
 .modal-backdrop,
 .glass-modal-backdrop {
   position: fixed;
@@ -2424,7 +2392,7 @@ body.rtl .catalog-header h2 {
   }
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1180px) {
   .site-nav {
     display: none;
   }
@@ -2463,9 +2431,7 @@ body.rtl .catalog-header h2 {
     justify-self: end;
   }
 
-  .header-whatsapp {
-    display: none;
-  }
+
 
   .nav-dropdown-panel {
     position: static;
@@ -2542,8 +2508,8 @@ body.rtl .catalog-header h2 {
 }
 
 .catalog-band {
-  background: #ffffff;
-  color: #0f172a;
+  background: #000;
+  color: #fff;
   padding: 2.25rem 0 2.75rem;
   margin-top: 1.75rem;
   box-shadow: 0 -12px 40px rgba(2, 8, 20, 0.18);
@@ -2633,7 +2599,7 @@ body.rtl .catalog-header h2 {
 }
 
 .catalog h2 {
-  color: #0f172a;
+  color: #fff;
   font-size: clamp(1.35rem, 2.4vw, 1.75rem);
 }
 
@@ -3378,10 +3344,6 @@ body.rtl .cart-sheet {
     right: 0;
   }
 
-  body.cart-open .fab {
-    visibility: hidden;
-    pointer-events: none;
-  }
 }
 
 @media (max-width: 720px) {
@@ -3462,4 +3424,131 @@ body.rtl .cart-sheet {
     min-height: auto;
     padding-top: 1rem;
   }
+}
+
+/* Body-level decorative viewport overlay above all menus, dialogs and the admin UI. */
+.seasonal-effect {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 120;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-effect { display: none; }
+}
+.seasonal-editor select {
+  width: 100%;
+  color: inherit;
+  background: #171717;
+  border: 1px solid var(--border, #55472d);
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+  color-scheme: dark;
+}
+.seasonal-editor select:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
+}
+
+.catalog-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1.4rem;
+}
+.catalog-filters button, .catalog-empty button {
+  background: #121212;
+  color: #fff;
+  border: 1px solid #395782;
+  border-radius: 2rem;
+  padding: .5rem 1rem;
+  min-height: 40px;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.catalog-filters button[aria-pressed="true"], .catalog-empty button {
+  color: #fff;
+  background: #145cca;
+}
+.catalog-filters button:hover { border-color: #97ceff; }
+.catalog-filters button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
+.complaint-form {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.complaint-form label, .complaint-form input, .complaint-form textarea {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.complaint-form input, .complaint-form textarea { width: 100%; }
+.catalog-note, .catalog-empty { color: #e2edff; }
+.catalog-header { direction: inherit; }
+.catalog-search input { color: #132039; background: #fff; }
+.catalog-search-icon { color: #1252cf; }
+.hero-tagline { color: #fff; text-shadow: 0 2px 4px #000; }
+.site-header .header-actions { grid-column: 3; gap: 6px; }
+.header-icon-btn, .lang-menu-toggle, .nav-toggle { border-radius: 12px; }
+.site-header .header-whatsapp { color: var(--whatsapp); }
+.admin-fs .btn:not(.btn-danger), .admin-login-form .btn-primary {
+  background: linear-gradient(135deg,#377dea,#1347b6);
+  border: 1px solid #619cfb;
+  color: white;
+}
+.admin-fs .btn:disabled { opacity: .55; }
+.admin-fs .btn:not(:disabled):hover { filter: brightness(1.15); }
+.admin-fs .admin-editor select { color: #fff; background: #102445; }
+.footer-grid.footer-grid--compact { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.2rem; }
+.footer-brand-block { min-width: 0; }
+.footer-meta-line { flex-wrap: wrap; overflow-wrap: anywhere; }
+.footer-meta-line > span:first-child { flex-basis: 100%; }
+.developer-credit { display: grid; gap: 4px; font-size: .85rem; }
+.developer-credit strong { color: #83beff; width: 16ch; overflow: hidden; white-space: nowrap; font: bold 1.1rem monospace; animation: type-name 2s steps(16) both; }
+@keyframes type-name { from { width: 0; } }
+@media (prefers-reduced-motion: reduce) { .developer-credit strong { animation: none; } }
+@media (max-width: 780px) {
+  :root { --wallpaper-image: url("./kuwait-mobile.webp"); }
+  .site-header .header-inner { width: calc(100% - 20px); gap: 4px; padding-block: 9px; grid-template-columns: auto minmax(0,1fr) auto; }
+  .header-inner .brand-mark-wrap { width: 38px; height: 38px; }
+  .header-inner .brand-logo { gap: 6px; }
+  .header-inner .brand-wordmark { font-size: 12px; letter-spacing: 0; }
+  .header-inner .brand-wordmark span { display: block; }
+  .header-inner .brand-tagline { display: none; }
+  .site-header .header-actions { gap: 4px; }
+  .header-icon-btn, .lang-menu-toggle, .nav-toggle { width: 37px; height: 40px; padding: 0; }
+  .lang-menu-toggle { width: 43px; }
+  .catalog-filters { gap: 6px; }
+  .catalog-filters button { padding: .45rem .8rem; }
+  .footer-grid.footer-grid--compact { justify-content: center; }
+  .developer-credit { text-align: center; }
+}
+@media (max-width: 600px) {
+  .hero-trust { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .hero-trust li { flex-direction: column; align-items: center; text-align: center; gap: 5px; }
+  .hero-trust strong { font-size: 12px; }
+  .hero-trust span:not(.hero-trust-icon) { font-size: 10px; }
+  .trust-bar-wrap { display: none; }
+  .hero-banner { display: block; padding-top: 0; background: #02060f; }
+  .hero-banner-media { position: relative; width: 100%; aspect-ratio: 3840/1970; background-image: var(--wallpaper-image); transform: none !important; }
+  .hero-copy { padding-top: 1rem; }
+}
+@media (max-width: 350px) {
+  .header-inner .brand-mark-wrap { width: 30px; height: 30px; }
+  .header-inner .brand-wordmark { font-size: 10px; }
+  .site-header .header-actions { gap: 2px; }
+  .header-icon-btn, .nav-toggle { width: 34px; }
+}
+@media (min-width: 380px) and (max-width: 420px) {
+  .services-grid.all-services-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .admin-fs-header .btn { padding: .55rem .75rem; font-size: .8rem; white-space: nowrap; }
+  .admin-fs-header { grid-template-columns: auto 1fr auto; gap: 6px; }
+  #admin-fs-title { font-size: .95rem; }
 }
