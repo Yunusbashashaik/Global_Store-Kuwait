@@ -253,3 +253,43 @@ test('Kuwait accepts injected names only for vacant or already migrated hosted d
   db.execute = async () => [[{ value: 'true' }]];
   await checkKuwaitTarget(db, 'db_hosted123');
 });
+
+test('Preview restore needs explicit opt-in, an empty target and a completed import before cutover', async () => {
+  const { migrateOnce } = await import('../src/mysql/migrate.js');
+  let records = 1, flag;
+  const pool = {
+    query: async sql => sql.includes('AS records') ? [[{ records }]] : [flag ? [{ value: flag }] : []],
+    execute: async (_sql, values) => { flag = values[1]; },
+  };
+  await assert.rejects(migrateOnce(pool, '', ''), /KUWAIT_SQLITE_PATH/);
+  await assert.rejects(migrateOnce(pool, '', '', true), /existing Kuwait data/);
+  records = 0;
+  await migrateOnce(pool, '', '', true);
+  assert.equal(flag, 'awaitingRestore');
+  await migrateOnce(pool, '', '', true);
+  await assert.rejects(migrateOnce(pool, '', ''), /Finish/);
+  flag = 'true';
+  await migrateOnce(pool, '', '');
+});
+
+test('Preview rejects empty imports, duplicate imports and unauthenticated uploads', async () => {
+  let rollbacks = 0;
+  const db = {
+    beginTransaction() {}, rollback() { rollbacks++; }, release() {},
+    execute: async () => [[{ value: 'true' }]],
+  };
+  const pool = { getConnection: async () => db };
+  await assert.rejects(importState(pool, { services: [], settings: {} }, true), /non-empty/);
+  const service = { id: 'test', nameEn: 'Test', prices: { month: 1, year: 10 } };
+  await assert.rejects(importState(pool, { services: [service], settings: {} }, true), /already completed/);
+  assert.equal(rollbacks, 2);
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'kw-preview-'));
+  const app = await createApp(pool, dir, true);
+  try {
+    await request(app).post('/api/admin/catalog-backup').expect(401);
+    await request(app).post('/api/complaints').expect(409);
+  } finally {
+    app.locals.cleanup();
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});

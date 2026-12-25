@@ -17,7 +17,7 @@ const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch
 const fail = (status, message) => { const e = new Error(message); e.status = status; throw e; };
 
 // Import is explicit and transactional. Startup NEVER imports repository defaults or backups.
-export async function importState(pool, snapshot) {
+export async function importState(pool, snapshot, restorePreview = false) {
   if (!snapshot || !Array.isArray(snapshot.services) || !snapshot.settings || typeof snapshot.settings !== 'object') fail(400, 'Expected an exported catalog containing services and settings.');
   validateSettings(snapshot.settings);
   const ids = new Set();
@@ -28,7 +28,16 @@ export async function importState(pool, snapshot) {
     if (service.imageBase64 && Buffer.byteLength(service.imageBase64, 'base64') > 5 * 1024 * 1024) fail(400, 'Image exceeds 5 MB.');
   }
   await transaction(pool, async db => {
-    await db.query('DELETE FROM services');
+    if (restorePreview) {
+      if (!snapshot.services.length) fail(400, 'Choose a non-empty Kuwait backup.');
+      const [flags] = await db.execute('SELECT value FROM settings WHERE `key`=? FOR UPDATE', ['kuwaitMigrated']);
+      if (flags[0]?.value !== 'awaitingRestore') fail(409, 'Preview restore already completed.');
+      const [[row]] = await db.query('SELECT COUNT(*) AS n FROM services');
+      if (Number(row.n) !== 0) fail(409, 'Preview restore requires an empty catalog.');
+      await db.execute('UPDATE settings SET value=? WHERE `key`=?', ['true', 'kuwaitMigrated']);
+    } else {
+      await db.query('DELETE FROM services');
+    }
     for (const service of snapshot.services) await saveService(db, service.id, service, null,
       service.imageBase64 ? Buffer.from(service.imageBase64, 'base64') : null);
     await putSettings(db, snapshot.settings);
@@ -36,7 +45,7 @@ export async function importState(pool, snapshot) {
   });
 }
 
-export async function createApp(pool, dataDir) {
+export async function createApp(pool, dataDir, restorePreview = false) {
   if (!dataDir || !path.isAbsolute(dataDir)) throw new Error('DATA_DIR must be an absolute persistent storage path.');
   const relative = path.relative(root, dataDir);
   if (!relative.startsWith('..') && !path.isAbsolute(relative)) throw new Error('DATA_DIR must be outside the deployed project.');
@@ -86,6 +95,11 @@ export async function createApp(pool, dataDir) {
     res.json({ token });
   }));
   app.use('/api/admin', auth);
+  if (restorePreview) app.use('/api', (req, res, next) => {
+    if (['GET','HEAD','OPTIONS'].includes(req.method) ||
+        (req.method === 'POST' && req.path === '/admin/catalog-backup')) return next();
+    res.status(409).json({ error: 'Preview setup only allows a one-time catalog restore.' });
+  });
   app.get('/api/admin/me', (_req, res) => res.json({ ok: true, role: 'admin' }));
   // Public catalog metadata only: fetch uploaded images separately through the existing image endpoint.
   const publicServices = async () => {
@@ -158,7 +172,7 @@ export async function createApp(pool, dataDir) {
     let snapshot;
     try { snapshot = JSON.parse(req.file.buffer.toString('utf8')); }
     catch { fail(400, 'Choose an exported Kuwait catalog JSON file.'); }
-    await importState(pool, snapshot);
+    await importState(pool, snapshot, restorePreview);
     res.json({ ok: true, services: snapshot.services.length });
   }));
   app.post('/api/admin/state', wrap(async (req, res) => { await importState(pool, req.body); res.json({ ok: true, services: req.body.services.length, savedAt: new Date().toISOString() }); }));
@@ -229,7 +243,7 @@ export async function createApp(pool, dataDir) {
 }
 
 // GoDaddy supplies an opaque name. Never initialize over another store's tables.
-export async function checkKuwaitTarget(db, name) {
+export async function checkKuwaitTarget(db, name, restorePreview = false) {
   if (/(^|_)globalstorekw_db$/.test(name) ||
       (process.env.NODE_ENV === 'test' && name === 'globalstorekw_test')) return;
   if (!/^db_[a-zA-Z0-9_-]+$/.test(name)) throw new Error('Expected Kuwait hosted MySQL or globalstorekw_db.');
@@ -237,7 +251,7 @@ export async function checkKuwaitTarget(db, name) {
   if (!tables.length) return;
   if (tables.some(t => t.table_name === 'settings')) {
     const [flags] = await db.execute('SELECT value FROM settings WHERE `key`=?', ['kuwaitMigrated']);
-    if (flags[0]?.value === 'true') return;
+    if (flags[0]?.value === 'true' || (restorePreview && flags[0]?.value === 'awaitingRestore')) return;
   }
   for (const { table_name: table } of tables) {
     if (['services','settings','complaints','admin_users'].includes(table)) {
@@ -251,14 +265,15 @@ export async function checkKuwaitTarget(db, name) {
 export async function startServer() {
   const pool = createPool();
   try {
-    const app = await createApp(pool, process.env.DATA_DIR);
+    const restorePreview = process.env.KUWAIT_SETUP === 'restore-preview';
+    const app = await createApp(pool, process.env.DATA_DIR, restorePreview);
     const lock = await pool.getConnection();
     try {
       const [locks] = await lock.execute('SELECT GET_LOCK(?, 30) AS acquired', ['global-store-kuwait-admin-bootstrap']);
       if (Number(locks[0].acquired) !== 1) throw new Error('Unable to acquire admin initialization lock.');
-      await checkKuwaitTarget(lock, process.env.DB_NAME);
+      await checkKuwaitTarget(lock, process.env.DB_NAME, restorePreview);
       await createSchema(lock);
-      await migrateOnce(pool, process.env.DATA_DIR, process.env.KUWAIT_SQLITE_PATH);
+      await migrateOnce(pool, process.env.DATA_DIR, process.env.KUWAIT_SQLITE_PATH, restorePreview);
       const [rows] = await lock.query('SELECT COUNT(*) AS n FROM admin_users');
       if (!Number(rows[0].n)) {
         const username = process.env.ADMIN_USERNAME;

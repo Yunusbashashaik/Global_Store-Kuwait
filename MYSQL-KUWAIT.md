@@ -34,3 +34,11 @@ Start one instance for the first cutover. The app creates services, settings, co
 ## Local verification
 
 Run npm run lint, npm run build and npm test. To include database tests, use TEST_MYSQL=1 with DB_NAME=globalstorekw_test and dedicated temporary database credentials. These tests delete rows and must never run against a live database.
+
+## Alternative for a new Kuwait store with zero complaints
+
+When the original SQLite file is unavailable on redeploy, use this route only with a verified admin-state.json backup and no complaint records or attachments to transfer. Freeze edits and check for new complaints immediately before cutover. Keep live running on SQLite while preparing the shared, empty Kuwait Hosted Database in Preview.
+
+1. Update Preview from main. Configure Preview alone with a unique ADMIN_USERNAME and ADMIN_PASSWORD (at least 12 characters), DATA_DIR=/private/global-store-kuwait-data, KUWAIT_SETUP=restore-preview and DB_ENGINE=mysql. Keep the hosted DB variables. The first credentials initialize the shared MySQL administrator.
+2. In Preview sign in and choose Restore catalog backup. Import the Kuwait JSON once. Pending setup blocks ordinary MySQL startup. A successful transaction unlocks startup and prevents another setup import. Verify services, images, settings, stock, prices and order before publishing. Preview setup blocks other writes.
+3. Never sync Preview secrets into Publish. Confirm persistent writable storage in Published. Deploy the updated app with DB_ENGINE=mysql and DATA_DIR on that persistent volume, without KUWAIT_SETUP. Avoid changing the legacy live data directory before switching engines. Verify MySQL health and catalog again. The completed marker bypasses SQLite. Keep the backup.

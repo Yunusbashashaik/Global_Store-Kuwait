@@ -4,9 +4,19 @@ import { randomUUID } from 'node:crypto';
 import { putSettings, saveService, serviceFromRow, transaction } from './store.js';
 
 // Only called while holding the startup advisory lock. Never seed from repository data.
-export async function migrateOnce(pool, dir, source) {
-  const [flags] = await pool.query("SELECT 1 FROM settings WHERE `key`='kuwaitMigrated'");
-  if (flags.length) return;
+export async function migrateOnce(pool, dir, source, restorePreview = false) {
+  const [flags] = await pool.query("SELECT value FROM settings WHERE `key`='kuwaitMigrated'");
+  if (flags[0]?.value === 'true') return;
+  if (flags.length) {
+    if (restorePreview && flags[0].value === 'awaitingRestore') return;
+    throw new Error('Finish the Kuwait catalog restore in Preview before publishing.');
+  }
+  if (restorePreview) {
+    const [[row]] = await pool.query('SELECT (SELECT COUNT(*) FROM services)+(SELECT COUNT(*) FROM complaints)+(SELECT COUNT(*) FROM settings)+(SELECT COUNT(*) FROM admin_users) AS records');
+    if (Number(row.records) !== 0) throw new Error('Refusing to initialize over existing Kuwait data.');
+    await pool.execute('INSERT INTO settings (`key`,value) VALUES (?,?)', ['kuwaitMigrated', 'awaitingRestore']);
+    return;
+  }
   if (!source || !path.isAbsolute(source)) throw new Error('Set KUWAIT_SQLITE_PATH to the existing absolute globalstore.db path for first import.');
   const { DatabaseSync } = await import('node:sqlite');
   const old = new DatabaseSync(source, { readOnly: true });
