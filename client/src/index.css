@@ -52,6 +52,10 @@ body {
   font-family: var(--font-en);
   line-height: 1.55;
   background-color: #02060f;
+}
+
+/* The home banner owns its image. Only the complaint page needs a page backdrop. */
+body:has(.complaint-page) {
   background-image:
     linear-gradient(180deg, rgba(2, 8, 20, 0.28) 0%, rgba(2, 8, 18, 0.42) 55%, rgba(1, 6, 14, 0.62) 100%),
     var(--wallpaper-image, none);
@@ -137,36 +141,25 @@ button,
   margin: 0 auto;
 }
 
-/* Match Qatar's navigation and footer without changing the Kuwait catalog palette. */
-.site-header, .site-footer {
-  --border: rgba(212, 175, 55, 0.22);
-  --border-strong: rgba(212, 175, 55, 0.45);
-  --accent: #d4af37;
-  --accent-hover: #f0d78c;
-  --text: #f5f5f5;
-  --muted: #b8b8b8;
-  color: var(--text);
-}
-
 .site-header {
   position: sticky;
   top: 0;
   z-index: 20;
   backdrop-filter: blur(22px) saturate(1.35);
   -webkit-backdrop-filter: blur(22px) saturate(1.35);
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(8, 18, 30, 0.52);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
   transition:
-    background 0.45s var(--ease),
-    box-shadow 0.45s var(--ease),
-    border-color 0.45s var(--ease);
+    background 0.35s var(--ease),
+    box-shadow 0.35s var(--ease),
+    border-color 0.35s var(--ease);
 }
 
 .site-header.is-scrolled {
-  background: rgba(0, 0, 0, 0.92);
-  border-bottom-color: rgba(212, 175, 55, 0.28);
-  box-shadow: 0 14px 48px rgba(0, 0, 0, 0.32);
+  background: rgba(6, 14, 26, 0.78);
+  border-bottom-color: rgba(125, 211, 252, 0.22);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
 }
 
 .site-header .container.header-inner {
@@ -214,8 +207,13 @@ button,
   height: 48px;
   border-radius: 50%;
   overflow: hidden;
-  background: #000;
-  border: 1px solid rgba(212, 175, 55, 0.55);
+  display: grid;
+  place-items: center;
+  background: #050910;
+  border: 1.5px solid rgba(125, 211, 252, 0.38);
+  box-shadow:
+    0 0 0 3px rgba(8, 18, 34, 0.55),
+    0 0 16px rgba(56, 189, 248, 0.28);
 }
 
 .brand-mark {
@@ -237,20 +235,20 @@ button,
   letter-spacing: 0.04em;
   font-size: clamp(0.82rem, 1.5vw, 1.08rem);
   line-height: 1.1;
-  color: #fff;
+  color: #f8fbff;
   white-space: nowrap;
   text-decoration: none;
   text-transform: uppercase;
 }
 
 .brand-wordmark span {
-  color: var(--accent);
+  color: #fff;
 }
 
 .brand-tagline {
   font-size: 0.62rem;
   letter-spacing: 0.02em;
-  color: rgba(245, 251, 255, 0.72);
+  color: rgba(226, 232, 240, 0.72);
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -265,7 +263,6 @@ button,
 .logo-footer .brand-mark-wrap {
   width: 34px;
   height: 34px;
-  box-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
 }
 
 .nav-muted {
@@ -1187,7 +1184,7 @@ body.rtl .nav-dropdown-panel {
   position: relative;
   overflow: hidden;
   padding: clamp(1.25rem, 3vw, 2.4rem) 0 clamp(2rem, 4vw, 3.25rem);
-  min-height: min(88vh, 760px);
+  min-height: min(88vh, 760px, 51.3vw);
   display: flex;
   align-items: center;
   background: transparent;
@@ -1954,7 +1951,7 @@ body.rtl .catalog-header h2 {
   padding: 2.4rem 0;
   color: var(--muted);
   font-size: 0.92rem;
-  background: #000;
+  background: rgba(6, 14, 24, 0.42);
   backdrop-filter: blur(22px) saturate(1.2);
   -webkit-backdrop-filter: blur(22px) saturate(1.2);
 }
@@ -1985,7 +1982,7 @@ body.rtl .catalog-header h2 {
 }
 
 .footer-meta-line a {
-  color: var(--accent-hover);
+  color: #7dd3fc;
   text-decoration: none;
 }
 
@@ -2464,7 +2461,7 @@ body.rtl .catalog-header h2 {
 
 
 
-  body {
+  body:has(.complaint-page) {
     background-attachment: scroll;
   }
 }
@@ -3492,16 +3489,8 @@ body.rtl .cart-sheet {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #111;
-  color: var(--text);
   flex: 0 0 auto;
-}
-.site-header .header-whatsapp { color: var(--whatsapp); }
-.site-header .header-icon-btn:hover, .site-header .nav-toggle:hover {
-  border-color: var(--accent);
-  background: #201b10;
 }
 .site-header .lang-menu-toggle {
   display: inline-flex;
@@ -3510,19 +3499,13 @@ body.rtl .cart-sheet {
   gap: 2px;
   width: 51px;
   height: 44px;
-  border: 1px solid var(--border-strong);
   border-radius: 10px;
-  background: #17140e;
-  color: var(--accent-hover);
   font-size: 13px;
   letter-spacing: .04em;
 }
 .lang-menu-toggle svg { width: 16px; height: 16px; }
 #services { scroll-margin-top: 82px; }
 .site-header .nav-link-btn { font-size: .85rem; padding-inline: .45rem; }
-.site-header .site-nav.open, .site-header .nav-dropdown-panel, .site-header .lang-menu {
-  background: #111;
-}
 .admin-fs .btn:not(.btn-danger), .admin-login-form .btn-primary {
   background: linear-gradient(135deg,#377dea,#1347b6);
   border: 1px solid #619cfb;
@@ -3543,7 +3526,7 @@ body.rtl .cart-sheet {
 .footer-phones > span { white-space: nowrap; }
 .footer-email { flex-basis: 100%; font-size: min(.9rem, 3.5vw); }
 .developer-credit { text-align: center; margin-inline: auto; flex: 0 0 auto; }
-.developer-credit [aria-hidden] { color: var(--accent); font: 700 1em monospace; }
+.developer-credit [aria-hidden] { font: 700 1em monospace; }
 .developer-name-slot {
   box-sizing: content-box;
   width: 16ch;
@@ -3557,11 +3540,11 @@ body.rtl .cart-sheet {
   display: block;
   box-sizing: content-box;
   width: 16ch;
-  color: var(--accent-hover);
+  color: #83beff;
   font: inherit;
   white-space: nowrap;
   overflow: hidden;
-  border-right: 2px solid var(--accent);
+  border-right: 2px solid currentColor;
   margin: .4rem 0;
   animation: footerDeveloperTyping 5s steps(16, end) infinite, footerDeveloperBlink .7s step-end infinite;
 }
