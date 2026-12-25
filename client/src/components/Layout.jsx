@@ -230,13 +230,7 @@ export default function Layout({ lang, setLang, t }) {
                             e.preventDefault();
                             setSubsOpen(false);
                             setMenuOpen(false);
-                            if (!isHome) {
-                              navigate(`/#${service.id}`);
-                              return;
-                            }
-                            document
-                              .getElementById(service.id)
-                              ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                            navigate(`/#${service.id}`);
                           }}
                         >
                           <span aria-hidden="true">{service.icon}</span>
@@ -422,26 +416,26 @@ export default function Layout({ lang, setLang, t }) {
             </strong>
             <p className="footer-meta-line">
               <span>{ownersText}</span>
-              <span>{lang === "ar" ? "الهاتف" : "Mobile"} </span>
-              {whatsappNumbers.map((num) => (
-                <span key={num}>
-                  <span className="footer-meta-sep" aria-hidden="true">
-                    ·
+              <span className="footer-phones">
+                <span>{lang === "ar" ? "الهاتف" : "Mobile No."}:</span>
+                {whatsappNumbers.map((num, index) => (
+                  <span key={num}>
+                    {index > 0 && "· "}<bdi dir="ltr">{formatWhatsAppDisplay(num)}</bdi>
                   </span>
-                  <span>{formatWhatsAppDisplay(num)}</span>
-                </span>
-              ))}
-              <span className="footer-meta-sep" aria-hidden="true">
-                |
+                ))}
               </span>
-              <span>{lang === "ar" ? "البريد الإلكتروني" : "Email"} </span>
-              <a href={`mailto:${complaintEmail}`}>{complaintEmail}</a>
+              <span className="footer-email">
+                {lang === "ar" ? "البريد الإلكتروني" : "Email Id"}:{" "}
+                <a dir="ltr" href={`mailto:${complaintEmail}`}>{complaintEmail}</a>
+              </span>
             </p>
           </div>
           <div className="developer-credit" dir="ltr">
             <span>Designed &amp; Developed by</span>
-            <strong>Yunusbasha Shaik</strong>
-            <span>Developer &lt;/&gt;</span>
+            <div className="developer-name-slot">
+              <strong className="footer-developer-name">Yunusbasha Shaik</strong>
+            </div>
+            <span>Developer <span aria-hidden="true">&lt;/&gt;</span></span>
           </div>
         </div>
       </footer>

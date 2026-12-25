@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import CatalogSearchBar from "../components/CatalogSearchBar.jsx";
 import ServicesSection from "../components/ServicesSection.jsx";
 import { UiIcon } from "../components/UiIcon.jsx";
@@ -66,6 +67,28 @@ export default function HomePage({ lang, t }) {
     ), query),
     [services, query, category],
   );
+
+  // A featured link can point to a card hidden by the current category or search.
+  const { hash, key } = useLocation();
+  const lastJump = useRef(null);
+  useEffect(() => {
+    if (!hash || hash === "#services" || hash === "#top" || lastJump.current === key) return;
+    const id = hash.slice(1);
+    if (!services?.some((service) => service.id === id)) return;
+    const card = document.getElementById(id);
+    if (!card) {
+      setCategory("all");
+      setQuery("");
+      return;
+    }
+    lastJump.current = key;
+    // Layout offsets exclude the temporary transforms used by the reveal animation.
+    let top = 0;
+    for (let node = card; node; node = node.offsetParent) top += node.offsetTop;
+    const header = document.querySelector(".site-header");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: top - (header?.offsetHeight || 0) - 12, behavior: reduce ? "instant" : "smooth" });
+  }, [hash, key, services, visibleServices]);
 
   const headline = t.heroHeadlineParts || {
     before: t.heroHeadline,
