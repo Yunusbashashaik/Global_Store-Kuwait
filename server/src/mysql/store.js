@@ -37,10 +37,50 @@ export function createPool(env = process.env) {
   for (const key of ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD']) {
     if (!env[key]) throw new Error(`${key} must be configured; no file-storage fallback is allowed.`);
   }
-  return mysql.createPool({ host: env.DB_HOST, port: Number(env.DB_PORT || 3306), database: env.DB_NAME,
+  const options = { host: env.DB_HOST, port: Number(env.DB_PORT || 3306), database: env.DB_NAME,
     user: env.DB_USER, password: env.DB_PASSWORD, charset: 'utf8mb4', timezone: 'Z',
     connectionLimit: 10, multipleStatements: false,
-    ...connectionSecurity(env) });
+    ...connectionSecurity(env) };
+  const pool = mysql.createPool(options);
+  if (options.ssl || options.serverPublicKey) return pool;
+  return withVerifiedTlsRetry(pool, () => mysql.createPool({
+    ...options, ssl: { rejectUnauthorized: true, verifyIdentity: true }
+  }));
+}
+
+// Retry only the handshake, before any SQL has run. Never replay writes or
+// transactions. Once verified TLS succeeds all new checkouts use that pool.
+export function withVerifiedTlsRetry(primary, createTlsPool) {
+  let secure, upgraded = false;
+  async function getConnection() {
+    if (!upgraded) {
+      try { return await primary.getConnection(); }
+      catch (err) {
+        if (err.code !== 'PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED') throw err;
+      }
+    }
+    secure ??= createTlsPool();
+    try {
+      const connection = await secure.getConnection();
+      upgraded = true;
+      return connection;
+    } catch (err) {
+      if (!upgraded) console.error('MySQL full authentication required. Verified TLS failed:', err.code || err.name);
+      throw err;
+    }
+  }
+  async function run(method, args) {
+    const connection = await getConnection();
+    try { return await connection[method](...args); }
+    finally { connection.release(); }
+  }
+  return {
+    pool: primary.pool,
+    getConnection,
+    query: (...args) => run('query', args),
+    execute: (...args) => run('execute', args),
+    end: () => Promise.all([primary.end(), secure?.end()])
+  };
 }
 
 export async function createSchema(db) {

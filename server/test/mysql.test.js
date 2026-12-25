@@ -6,7 +6,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
-import { createPool, createSchema, validateService, validateSettings, getSettings } from '../src/mysql/store.js';
+import { createPool, withVerifiedTlsRetry, createSchema, validateService, validateSettings, getSettings } from '../src/mysql/store.js';
 import { createApp, importState, checkKuwaitTarget } from '../src/mysql/app.js';
 import { hashPassword, verifyPassword } from '../src/mysql/auth.js';
 import { seasonalParticleCount, winterSnowflakeCount } from '../../shared/seasonal.js';
@@ -323,4 +323,34 @@ test('MySQL verifies TLS identity and never downgrades on invalid CA configurati
     await pool.end();
   }
   assert.throws(() => createPool({ ...env, DB_SSL_CA: 'invalid' }), /DB_SSL_CA/);
+});
+
+test('only blocked key retrieval can upgrade a handshake and SQL is never replayed', async () => {
+  let attempts = 0, writes = 0, releases = 0;
+  const blocked = Object.assign(new Error('blocked'), { code: 'PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED' });
+  const primary = { async getConnection() { attempts++; throw blocked; } };
+  const secure = { async getConnection() { return {
+    execute() { writes++; throw blocked; }, query() { return 'ok'; }, release() { releases++; }
+  }; } };
+  const pool = withVerifiedTlsRetry(primary, () => secure);
+  await assert.rejects(pool.execute('test'), /blocked/);
+  assert.equal(await pool.query('test'), 'ok');
+  assert.deepEqual([attempts, writes, releases], [1, 1, 2]);
+  const denied = withVerifiedTlsRetry({ getConnection() { throw new Error('denied'); } }, () => secure);
+  await assert.rejects(denied.query('test'), /denied/);
+});
+
+test('a database outage produces a safe 503 during sign-in and health checks', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'db-outage-'));
+  const unavailable = () => { throw Object.assign(new Error('private details'), { code: 'ECONNREFUSED' }); };
+  const app = await createApp({ query: unavailable, execute: unavailable }, dir);
+  try {
+    await request(app).get('/api/health').expect(503);
+    const response = await request(app).post('/api/admin/login').send({ username: 'fixture' }).expect(503);
+    assert.match(response.body.error, /temporarily unavailable/);
+    assert.doesNotMatch(response.text, /private details/);
+  } finally {
+    app.locals.cleanup();
+    await fs.rm(dir, { recursive: true, force: true });
+  }
 });

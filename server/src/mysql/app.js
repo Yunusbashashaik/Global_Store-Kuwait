@@ -234,7 +234,20 @@ export async function createApp(pool, dataDir, restorePreview = false) {
   app.get(['/', '/index.html'], sendPage);
   app.use(express.static(dist, { index: false }));
   app.get('*', sendPage);
+  const unavailable = new Set([
+    'PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED', 'HANDSHAKE_NO_SSL_SUPPORT', 'ER_ACCESS_DENIED_ERROR',
+    'ER_CON_COUNT_ERROR', 'ER_USER_LIMIT_REACHED', 'PROTOCOL_CONNECTION_LOST', 'ECONNRESET',
+    'ECONNREFUSED', 'ETIMEDOUT', 'EAI_AGAIN', 'ENOTFOUND', 'ERR_TLS_CERT_ALTNAME_INVALID',
+    'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN', 'HANDSHAKE_SSL_ERROR',
+    'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'CERT_HAS_EXPIRED'
+  ]);
   app.use((error, _req, res, _next) => {
+    if (unavailable.has(error.code)) {
+      console.error('Database unavailable:', error.code);
+      return res.status(503).set('Retry-After', '30').json({
+        error: 'The store database is temporarily unavailable. Please try again later.'
+      });
+    }
     const status = error.status || (error instanceof multer.MulterError ? 400 : 500);
     if (status === 500) console.error('API operation failed:', error.code || error.name);
     res.status(status).json({ error: status === 500 ? 'Unable to complete the operation. Please try again.' : error.message });
