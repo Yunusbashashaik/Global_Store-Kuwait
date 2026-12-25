@@ -1,8 +1,37 @@
 import fs from 'node:fs/promises';
 import mysql from 'mysql2/promise';
+import { createPublicKey, X509Certificate } from 'node:crypto';
 import { DEFAULT_SETTINGS } from '../config/defaults.js';
 import { normalizeOfferFields } from '../models/Service.js';
 import { isSeasonalSettings, normalizeSeasonalSettings } from '../../../shared/seasonal.js';
+
+// GoDaddy secrets may contain literal backslash-n sequences instead of line breaks.
+function connectionSecurity(env) {
+  const pem = value => value.trim().replaceAll('\\n', '\n');
+  if (env.DB_SSL === 'true' || env.DB_SSL_CA) {
+    const ssl = { rejectUnauthorized: true, verifyIdentity: true };
+    if (env.DB_SSL_CA) {
+      const ca = pem(env.DB_SSL_CA);
+      try { new X509Certificate(ca); }
+      catch { throw new Error('DB_SSL_CA must contain the trusted MySQL CA certificate in PEM format.'); }
+      ssl.ca = ca;
+    }
+    return { ssl };
+  }
+  if (env.DB_SERVER_PUBLIC_KEY) {
+    const key = pem(env.DB_SERVER_PUBLIC_KEY);
+    if (/^-----BEGIN (RSA )?PUBLIC KEY-----/.test(key)) {
+      try {
+        const parsed = createPublicKey(key);
+        if (parsed.asymmetricKeyType === 'rsa') {
+          return { serverPublicKey: parsed.export({ type: 'spki', format: 'pem' }) };
+        }
+      } catch { /* Never echo malformed secrets in startup logs. */ }
+    }
+    throw new Error('DB_SERVER_PUBLIC_KEY must contain the trusted MySQL RSA public key in PEM format.');
+  }
+  return {};
+}
 
 export function createPool(env = process.env) {
   for (const key of ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD']) {
@@ -11,7 +40,7 @@ export function createPool(env = process.env) {
   return mysql.createPool({ host: env.DB_HOST, port: Number(env.DB_PORT || 3306), database: env.DB_NAME,
     user: env.DB_USER, password: env.DB_PASSWORD, charset: 'utf8mb4', timezone: 'Z',
     connectionLimit: 10, multipleStatements: false,
-    ...(env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: true } } : {}) });
+    ...connectionSecurity(env) });
 }
 
 export async function createSchema(db) {

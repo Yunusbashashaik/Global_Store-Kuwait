@@ -42,3 +42,12 @@ When the original SQLite file is unavailable on redeploy, use this route only wi
 1. Update Preview from main. Configure Preview alone with a unique ADMIN_USERNAME and ADMIN_PASSWORD (at least 12 characters), DATA_DIR=/private/global-store-kuwait-data, KUWAIT_SETUP=restore-preview and DB_ENGINE=mysql. Keep the hosted DB variables. The first credentials initialize the shared MySQL administrator.
 2. In Preview sign in and choose Restore catalog backup. Import the Kuwait JSON once. Pending setup blocks ordinary MySQL startup. A successful transaction unlocks startup and prevents another setup import. Verify services, images, settings, stock, prices and order before publishing. Preview setup blocks other writes.
 3. Never sync Preview secrets into Publish. Confirm persistent writable storage in Published. Deploy the updated app with DB_ENGINE=mysql and DATA_DIR on that persistent volume, without KUWAIT_SETUP. Avoid changing the legacy live data directory before switching engines. Verify MySQL health and catalog again. The completed marker bypasses SQLite. Keep the backup.
+
+## Hosted MySQL authentication recovery
+
+For PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED, leave the injected connection credentials and the catalog alone. Confirm the endpoint configuration with GoDaddy. Test in Preview first.
+
+- If the database endpoint supports direct MySQL TLS with a matching hostname, use DB_SSL=true. If required, put GoDaddy's trusted PEM CA certificate in DB_SSL_CA. Providing the CA also enables verified TLS.
+- If the managed endpoint requires a non-TLS client connection, obtain its MySQL caching_sha2_password RSA public key from GoDaddy over a trusted channel and set DB_SERVER_PUBLIC_KEY to that PEM. This protects the password exchange only. Keep DB_SSL_CA unset and DB_SSL unset for this mode. Update the key when the host rotates it.
+- PEM values can use real line breaks or literal backslash-n sequences. Never paste a private key. TLS takes precedence. Do not enable unverified key retrieval or disable certificate validation.
+- Verify Preview health and all catalog rows before applying the same connection option to Publish. Do not sync setup-only flags. No import or schema change is needed.

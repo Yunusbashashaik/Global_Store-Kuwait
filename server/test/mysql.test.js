@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { generateKeyPairSync } from 'node:crypto';
+import { rootCertificates } from 'node:tls';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -292,4 +294,33 @@ test('Preview rejects empty imports, duplicate imports and unauthenticated uploa
     app.locals.cleanup();
     await fs.rm(dir, { recursive: true, force: true });
   }
+});
+
+test('MySQL keeps retrieval disabled and accepts a trusted GoDaddy public key', async () => {
+  const env = { DB_HOST: 'db.example.org', DB_USER: 'test', DB_PASSWORD: 'fixture', DB_NAME: 'globalstorekw_test' };
+  const { publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const key = publicKey.export({ type: 'spki', format: 'pem' });
+  for (const options of [{}, { DB_SERVER_PUBLIC_KEY: key }, { DB_SERVER_PUBLIC_KEY: key.replaceAll('\n', '\\n') }]) {
+    const pool = createPool({ ...env, ...options });
+    const config = pool.pool.config.connectionConfig;
+    assert.ok(!config.ssl);
+    assert.ok(!config.allowPublicKeyRetrieval);
+    assert.equal(config.serverPublicKey, options.DB_SERVER_PUBLIC_KEY ? key : undefined);
+    await pool.end();
+  }
+  assert.throws(() => createPool({ ...env, DB_SERVER_PUBLIC_KEY: 'invalid' }), /DB_SERVER_PUBLIC_KEY/);
+});
+
+test('MySQL verifies TLS identity and never downgrades on invalid CA configuration', async () => {
+  const env = { DB_HOST: 'db.example.org', DB_USER: 'test', DB_PASSWORD: 'fixture', DB_NAME: 'globalstorekw_test' };
+  for (const options of [{ DB_SSL: 'true' }, { DB_SSL_CA: rootCertificates[0] }]) {
+    const pool = createPool({ ...env, ...options });
+    const config = pool.pool.config.connectionConfig;
+    assert.equal(config.ssl.rejectUnauthorized, true);
+    assert.equal(config.ssl.verifyIdentity, true);
+    assert.equal(config.ssl.ca, options.DB_SSL_CA);
+    assert.ok(!config.allowPublicKeyRetrieval);
+    await pool.end();
+  }
+  assert.throws(() => createPool({ ...env, DB_SSL_CA: 'invalid' }), /DB_SSL_CA/);
 });
