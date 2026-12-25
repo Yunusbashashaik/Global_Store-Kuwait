@@ -228,20 +228,37 @@ export async function createApp(pool, dataDir) {
   return app;
 }
 
-export async function startServer() {
-  if (!/(^|_)globalstorekw_db$/.test(process.env.DB_NAME || '') &&
-      !(process.env.NODE_ENV === 'test' && process.env.DB_NAME === 'globalstorekw_test')) {
-    throw new Error('Use the dedicated globalstorekw_db database, including any hosting prefix.');
+// GoDaddy supplies an opaque name. Never initialize over another store's tables.
+export async function checkKuwaitTarget(db, name) {
+  if (/(^|_)globalstorekw_db$/.test(name) ||
+      (process.env.NODE_ENV === 'test' && name === 'globalstorekw_test')) return;
+  if (!/^db_[a-zA-Z0-9_-]+$/.test(name)) throw new Error('Expected Kuwait hosted MySQL or globalstorekw_db.');
+  const [tables] = await db.query('SELECT TABLE_NAME AS table_name FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()');
+  if (!tables.length) return;
+  if (tables.some(t => t.table_name === 'settings')) {
+    const [flags] = await db.execute('SELECT value FROM settings WHERE `key`=?', ['kuwaitMigrated']);
+    if (flags[0]?.value === 'true') return;
   }
+  for (const { table_name: table } of tables) {
+    if (['services','settings','complaints','admin_users'].includes(table)) {
+      const [rows] = await db.query('SELECT 1 FROM `' + table + '` LIMIT 1');
+      if (!rows.length) continue;
+    }
+    throw new Error('Hosted database is not empty and has no Kuwait migration marker. Check the attached database.');
+  }
+}
+
+export async function startServer() {
   const pool = createPool();
   try {
-    await createSchema(pool);
     const app = await createApp(pool, process.env.DATA_DIR);
-    // Bootstrap the first admin only; never reset an existing account on restart.
     const lock = await pool.getConnection();
     try {
       const [locks] = await lock.execute('SELECT GET_LOCK(?, 30) AS acquired', ['global-store-kuwait-admin-bootstrap']);
       if (Number(locks[0].acquired) !== 1) throw new Error('Unable to acquire admin initialization lock.');
+      await checkKuwaitTarget(lock, process.env.DB_NAME);
+      await createSchema(lock);
+      await migrateOnce(pool, process.env.DATA_DIR, process.env.KUWAIT_SQLITE_PATH);
       const [rows] = await lock.query('SELECT COUNT(*) AS n FROM admin_users');
       if (!Number(rows[0].n)) {
         const username = process.env.ADMIN_USERNAME;
@@ -249,7 +266,6 @@ export async function startServer() {
         const passwordHash = await hashPassword(process.env.ADMIN_PASSWORD);
         await lock.execute('INSERT INTO admin_users (username,password_hash) VALUES (?,?)', [username, passwordHash]);
       }
-      await migrateOnce(pool, process.env.DATA_DIR, process.env.KUWAIT_SQLITE_PATH);
       await fs.writeFile(path.join(process.env.DATA_DIR, '.kuwait-mysql'), 'enabled');
     } finally {
       try { await lock.execute('SELECT RELEASE_LOCK(?)', ['global-store-kuwait-admin-bootstrap']); }

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
 import { createPool, createSchema, validateService, validateSettings, getSettings } from '../src/mysql/store.js';
-import { createApp, importState } from '../src/mysql/app.js';
+import { createApp, importState, checkKuwaitTarget } from '../src/mysql/app.js';
 import { hashPassword, verifyPassword } from '../src/mysql/auth.js';
 import { seasonalParticleCount, winterSnowflakeCount } from '../../shared/seasonal.js';
 
@@ -238,4 +238,18 @@ test('Kuwait SQLite cutover preserves pricing, artwork and complaints, then skip
     await pool.end();
     await fs.rm(dir, { recursive: true, force: true });
   }
+});
+
+test('Kuwait accepts injected names only for vacant or already migrated hosted databases', async () => {
+  const db = {
+    query: async () => [[]],
+    execute: async () => [[]],
+  };
+  await checkKuwaitTarget(db, 'db_hosted123');
+  await checkKuwaitTarget(db, 'prefix_globalstorekw_db');
+  await assert.rejects(checkKuwaitTarget(db, 'premiumstoreqar_db'));
+  db.query = async () => [[{ table_name: 'settings' }]];
+  await assert.rejects(checkKuwaitTarget(db, 'db_hosted123'), /not empty/);
+  db.execute = async () => [[{ value: 'true' }]];
+  await checkKuwaitTarget(db, 'db_hosted123');
 });

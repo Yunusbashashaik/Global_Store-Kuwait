@@ -6,22 +6,16 @@ This change applies only to globalstorekw.com. Keep the Kuwait app on its curren
 
 1. Download the current admin catalog backup. Record visible prices, stock, offers and contact settings. Stop writes to the old app during cutover, including incoming complaints.
 2. Back up the whole Kuwait data directory consistently while the old app is stopped. Include globalstore.db, any WAL and SHM files, uploads, complaints and JSON snapshots. The admin catalog export alone excludes complaint history. Verify the Node app can read the SQLite database and uploads after deployment. If the old directory is temporary, restore the full copy to persistent storage first.
-3. Use a dedicated empty MySQL database named globalstorekw_db with the actual hosting prefix if present. Grant the Kuwait user access to this database, including table creation and read/write access. Keep other stores separate.
+3. Use the empty Hosted Database attached to Global Store Kuwait. Check Browse tables first. Preview and Published share this database. Only enable MySQL when ready to migrate, including in Preview.
 4. Use Node 24 or Node 22.13+ with node:sqlite enabled. Build from the repository root with npm ci and npm run build. Start via npm start or app.js. Keep the existing SMTP settings. Do not run server/src/index.js directly after cutover.
 
 ## GoDaddy application settings
 
-Set these in the Kuwait Node app environment. Do not commit secrets. The paths below are based on the previous Kuwait app and must point to files actually available to the deployed application.
+GoDaddy automatically provides DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD. Leave them unchanged. Do not enter the cPanel account details or Qatar values. Set the following in the Kuwait Node app environment, with DB_ENGINE last. Do not commit secrets. The paths below are based on the previous Kuwait app and must point to files actually available to the deployed application.
 
 | Variable | Value |
 | --- | --- |
 | DB_ENGINE | mysql |
-| DB_HOST | MySQL hostname provided for this app |
-| DB_PORT | Actual port, usually 3306 |
-| DB_NAME | globalstorekw_db including hosting prefix if applicable |
-| DB_USER | Kuwait database user |
-| DB_PASSWORD | Kuwait database password |
-| DB_SSL | true for a host requiring verified TLS |
 | DATA_DIR | /local/global-store-kuwait-data or the persistent absolute directory holding the files |
 | KUWAIT_SQLITE_PATH | /local/global-store-kuwait-data/globalstore.db or its restored absolute path |
 | ADMIN_USERNAME | First administrator username |
