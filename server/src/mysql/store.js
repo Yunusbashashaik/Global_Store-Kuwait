@@ -46,13 +46,13 @@ function connectionSecurity(env) {
   return {};
 }
 
-export function createPool(env = process.env) {
+export function createPool(env = process.env, reuseSession = false) {
   for (const key of ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD']) {
     if (!env[key]) throw new Error(`${key} must be configured; no file-storage fallback is allowed.`);
   }
   const options = { host: env.DB_HOST, port: Number(env.DB_PORT || 3306), database: env.DB_NAME,
     user: env.DB_USER, password: env.DB_PASSWORD, charset: 'utf8mb4', timezone: 'Z',
-    connectionLimit: 10, multipleStatements: false,
+    connectionLimit: reuseSession ? 1 : 10, queueLimit: reuseSession ? 100 : 0, multipleStatements: false,
     ...connectionSecurity(env) };
   // The managed endpoint must never trigger a second, app-initiated TLS handshake.
   return mysql.createPool(options);

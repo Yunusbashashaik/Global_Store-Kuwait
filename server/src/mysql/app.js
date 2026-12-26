@@ -1,3 +1,4 @@
+import { managedSession, displayCache } from './continuity.js';
 import { migrateOnce } from './migrate.js';
 import express from 'express';
 import cors from 'cors';
@@ -102,19 +103,26 @@ export async function createApp(pool, dataDir, restorePreview = false) {
   });
   app.get('/api/admin/me', (_req, res) => res.json({ ok: true, role: 'admin' }));
   // Public catalog metadata only: fetch uploaded images separately through the existing image endpoint.
+  const cache = restorePreview ? null : displayCache(dataDir, process.env.DB_NAME || 'local');
   const publicServices = async () => {
     const [rows] = await pool.query('SELECT id, icon, accent, type_en, type_ar, name_en, name_ar, description_en, description_ar, image_url, sort_order, price_month, price_year, out_of_stock, offer_type, offer_expires_at, image_blob IS NOT NULL AS has_blob FROM services ORDER BY sort_order, name_en');
-    return rows.map(row => ({
+    const services = rows.map(row => ({
       ...serviceFromRow(row),
       hasCustomImage: Boolean(row.image_url || row.has_blob),
       imageSrc: row.has_blob ? '/api/services/' + encodeURIComponent(row.id) + '/image' : null
     })).filter(s => !isExpiredOffer(s));
+    await cache?.save(services);
+    return services;
   };
+  app.locals.refreshCatalog = publicServices;
   app.get('/api/services', wrap(async (_req, res) => res.json({ services: await publicServices() })));
   app.get('/api/admin/services', wrap(async (_req, res) => res.json({ services: await listServices(pool) })));
   app.get('/api/settings', wrap(async (_req, res) => res.json({ settings: await getSettings(pool) })));
   app.get('/api/admin/settings', wrap(async (_req, res) => res.json({ settings: { ...await getSettings(pool), complaintManagement: true } })));
   app.put('/api/admin/settings', wrap(async (req, res) => res.json({ settings: { ...await transaction(pool, db => putSettings(db, req.body)), complaintManagement: true } })));
+  const refreshAfterWrite = async () => {
+    if (cache) await publicServices().catch(() => cache.invalidate());
+  };
   const save = create => wrap(async (req, res) => {
     let uploadedPath;
     try {
@@ -130,6 +138,7 @@ export async function createApp(pool, dataDir, restorePreview = false) {
         await fs.writeFile(uploadedPath, req.file.buffer);
       }
       const service = await saveService(pool, id, input, current, req.file?.buffer);
+      await refreshAfterWrite();
       res.status(create ? 201 : 200).json({ service });
     } catch (error) { if (uploadedPath) await fs.rm(uploadedPath, { force: true }); throw error; }
   });
@@ -137,7 +146,9 @@ export async function createApp(pool, dataDir, restorePreview = false) {
   app.put('/api/admin/services/:id', upload.single('image'), save(false));
   app.delete('/api/admin/services/:id', wrap(async (req, res) => {
     const [result] = await pool.execute('DELETE FROM services WHERE id=?', [req.params.id]);
-    if (!result.affectedRows) fail(404, 'Service not found.'); res.json({ ok: true, id: req.params.id });
+    if (!result.affectedRows) fail(404, 'Service not found.');
+    await refreshAfterWrite();
+    res.json({ ok: true, id: req.params.id });
   }));
   function sendImage(res, bytes) {
     const mime = bytes[0] === 0x89 ? 'image/png' : bytes[0] === 0x47 ? 'image/gif' : bytes[0] === 0x52 ? 'image/webp' : 'image/jpeg';
@@ -173,9 +184,10 @@ export async function createApp(pool, dataDir, restorePreview = false) {
     try { snapshot = JSON.parse(req.file.buffer.toString('utf8')); }
     catch { fail(400, 'Choose an exported Kuwait catalog JSON file.'); }
     await importState(pool, snapshot, restorePreview);
+    await refreshAfterWrite();
     res.json({ ok: true, services: snapshot.services.length });
   }));
-  app.post('/api/admin/state', wrap(async (req, res) => { await importState(pool, req.body); res.json({ ok: true, services: req.body.services.length, savedAt: new Date().toISOString() }); }));
+  app.post('/api/admin/state', wrap(async (req, res) => { await importState(pool, req.body); await refreshAfterWrite(); res.json({ ok: true, services: req.body.services.length, savedAt: new Date().toISOString() }); }));
   app.post('/api/complaints', complaintUpload.single('screenshot'), wrap(async (req, res) => {
     const ticket = { id: `GS-${randomUUID()}` };
     for (const key of ['fullName', 'phone', 'subject', 'details']) {
@@ -226,7 +238,13 @@ export async function createApp(pool, dataDir, restorePreview = false) {
     }
     let catalog = null;
     try { catalog = await publicServices(); }
-    catch (error) { console.error('Initial catalog unavailable:', error.code || error.name); }
+    catch (error) {
+      console.error('Initial catalog unavailable:', error.code || error.name);
+      if (cache && unavailable.has(error.code) && error.code !== 'KUWAIT_TARGET_INVALID') {
+        catalog = await cache.read();
+        if (catalog) html = html.replace('<head>', '<head><meta name="catalog-stale" content="true">');
+      }
+    }
     const json = JSON.stringify(catalog).replace(/</g, '\\u003c');
     const bootstrap = '<script type="application/json" id="initial-public-catalog">' + json + '</script>';
     res.set('Cache-Control', 'no-store').type('html').send(html.replace('<head>', () => '<head>' + bootstrap));
@@ -235,7 +253,7 @@ export async function createApp(pool, dataDir, restorePreview = false) {
   app.use(express.static(dist, { index: false }));
   app.get('*', sendPage);
   const unavailable = new Set([
-    'PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED', 'HANDSHAKE_NO_SSL_SUPPORT', 'ER_ACCESS_DENIED_ERROR',
+    'POOL_ENQUEUELIMIT', 'KUWAIT_TARGET_INVALID', 'PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED', 'HANDSHAKE_NO_SSL_SUPPORT', 'ER_ACCESS_DENIED_ERROR',
     'ER_CON_COUNT_ERROR', 'ER_USER_LIMIT_REACHED', 'PROTOCOL_CONNECTION_LOST', 'ECONNRESET',
     'ECONNREFUSED', 'ETIMEDOUT', 'EAI_AGAIN', 'ENOTFOUND', 'ERR_TLS_CERT_ALTNAME_INVALID',
     'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN', 'HANDSHAKE_SSL_ERROR',
@@ -276,28 +294,44 @@ export async function checkKuwaitTarget(db, name, restorePreview = false) {
 }
 
 export async function startServer() {
-  const pool = createPool();
+  const restorePreview = process.env.KUWAIT_SETUP === 'restore-preview';
+  const dir = process.env.DATA_DIR;
+  // Only use the recovery path after a completed, persistent Kuwait cutover.
+  // First installs and explicit migrations retain the normal bootstrap checks.
+  const resumed = !restorePreview && dir && path.isAbsolute(dir) &&
+    /^db_[a-zA-Z0-9_-]+$/.test(process.env.DB_NAME) &&
+    await fs.readFile(path.join(dir, '.kuwait-mysql'), 'utf8').then(v => v === 'enabled', () => false);
+  const native = createPool(process.env, Boolean(resumed));
+  const pool = resumed ? managedSession(native) : native;
   try {
-    const restorePreview = process.env.KUWAIT_SETUP === 'restore-preview';
-    const app = await createApp(pool, process.env.DATA_DIR, restorePreview);
-    const lock = await pool.getConnection();
-    try {
-      const [locks] = await lock.execute('SELECT GET_LOCK(?, 30) AS acquired', ['global-store-kuwait-admin-bootstrap']);
-      if (Number(locks[0].acquired) !== 1) throw new Error('Unable to acquire admin initialization lock.');
-      await checkKuwaitTarget(lock, process.env.DB_NAME, restorePreview);
-      await createSchema(lock);
-      await migrateOnce(pool, process.env.DATA_DIR, process.env.KUWAIT_SQLITE_PATH, restorePreview);
-      const [rows] = await lock.query('SELECT COUNT(*) AS n FROM admin_users');
-      if (!Number(rows[0].n)) {
-        const username = process.env.ADMIN_USERNAME;
-        if (!username || username.length > 100) throw new Error('Set ADMIN_USERNAME (maximum 100 characters).');
-        const passwordHash = await hashPassword(process.env.ADMIN_PASSWORD);
-        await lock.execute('INSERT INTO admin_users (username,password_hash) VALUES (?,?)', [username, passwordHash]);
+    const app = await createApp(pool, dir, restorePreview);
+    if (resumed) {
+      // Stay available to serve the last public list even during an auth outage.
+      // All API operations still require a verified, live Kuwait session.
+      const timer = setInterval(() => pool.heartbeat(app.locals.refreshCatalog), 30000);
+      timer.unref();
+      const cleanup = app.locals.cleanup;
+      app.locals.cleanup = () => { clearInterval(timer); cleanup(); };
+    } else {
+      const lock = await pool.getConnection();
+      try {
+        const [locks] = await lock.execute('SELECT GET_LOCK(?, 30) AS acquired', ['global-store-kuwait-admin-bootstrap']);
+        if (Number(locks[0].acquired) !== 1) throw new Error('Unable to acquire admin initialization lock.');
+        await checkKuwaitTarget(lock, process.env.DB_NAME, restorePreview);
+        await createSchema(lock);
+        await migrateOnce(process.env.KUWAIT_SQLITE_PATH ? pool : lock, process.env.DATA_DIR, process.env.KUWAIT_SQLITE_PATH, restorePreview);
+        const [rows] = await lock.query('SELECT COUNT(*) AS n FROM admin_users');
+        if (!Number(rows[0].n)) {
+          const username = process.env.ADMIN_USERNAME;
+          if (!username || username.length > 100) throw new Error('Set ADMIN_USERNAME (maximum 100 characters).');
+          const passwordHash = await hashPassword(process.env.ADMIN_PASSWORD);
+          await lock.execute('INSERT INTO admin_users (username,password_hash) VALUES (?,?)', [username, passwordHash]);
+        }
+        await fs.writeFile(path.join(process.env.DATA_DIR, '.kuwait-mysql'), 'enabled');
+      } finally {
+        try { await lock.execute('SELECT RELEASE_LOCK(?)', ['global-store-kuwait-admin-bootstrap']); }
+        finally { lock.release(); }
       }
-      await fs.writeFile(path.join(process.env.DATA_DIR, '.kuwait-mysql'), 'enabled');
-    } finally {
-      try { await lock.execute('SELECT RELEASE_LOCK(?)', ['global-store-kuwait-admin-bootstrap']); }
-      finally { lock.release(); }
     }
     if (typeof globalThis.PhusionPassenger !== 'undefined') {
       globalThis.PhusionPassenger.configure({ autoInstall: false }); app.listen('passenger');
@@ -307,6 +341,7 @@ export async function startServer() {
       const [identity] = await pool.query('SELECT DATABASE() AS database_name, @@hostname AS server_hostname, @@port AS server_port, VERSION() AS server_version');
       const [tables] = await pool.query('SELECT TABLE_NAME AS table_name FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME');
       const [counts] = await pool.query('SELECT COUNT(*) AS service_count FROM services');
+      if (resumed) await pool.heartbeat(app.locals.refreshCatalog);
       console.log('Kuwait database diagnostic:', JSON.stringify({
         configuredHost: process.env.DB_HOST,
         ...identity[0],
@@ -316,10 +351,10 @@ export async function startServer() {
     } catch (error) {
       console.warn('Kuwait database diagnostic unavailable:', error.code || error.name);
     }
-    console.log('Global Store started with MySQL; automatic catalog imports disabled.');
+    console.log('Global Store HTTP server started in MySQL mode; automatic catalog imports disabled.');
     return app;
   } catch (error) {
-    await pool.end();
+    await native.end();
     // Avoid dumping certificate chains and connection details in hosting logs.
     if (error.code === 'ERR_TLS_CERT_ALTNAME_INVALID') {
       throw new Error('ERR_TLS_CERT_ALTNAME_INVALID: confirm DB_TLS_SERVERNAME with the database provider.');

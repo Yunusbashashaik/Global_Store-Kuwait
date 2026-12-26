@@ -14,7 +14,9 @@ export default function HomePage({ lang, t }) {
   const [services, setServices] = useState(
     () => cachedPublicServices(),
   );
-  const [loadError, setLoadError] = useState("");
+  const [loadError, setLoadError] = useState(() =>
+    document.querySelector('meta[name="catalog-stale"]') ? t.servicesLoadFallback : "",
+  );
   const [plansService, setPlansService] = useState(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -30,7 +32,9 @@ export default function HomePage({ lang, t }) {
   useEffect(() => {
     let cancelled = false;
     let revision = 0;
+    let retry;
     const load = (event) => {
+      clearTimeout(retry);
       const request = ++revision;
       const fromEvent = event?.detail?.services;
       if (Array.isArray(fromEvent)) {
@@ -50,6 +54,7 @@ export default function HomePage({ lang, t }) {
         .catch(() => {
           if (!cancelled && request === revision) {
             setLoadError(t.servicesLoadFallback);
+            retry = setTimeout(load, 30000);
           }
         });
     };
@@ -57,6 +62,7 @@ export default function HomePage({ lang, t }) {
     window.addEventListener("gs:services-updated", load);
     return () => {
       cancelled = true;
+      clearTimeout(retry);
       window.removeEventListener("gs:services-updated", load);
     };
   }, [t.servicesLoadFallback]);
@@ -212,7 +218,15 @@ export default function HomePage({ lang, t }) {
               </button>
             ))}
           </div>
-          {loadError ? <p className="catalog-note">{loadError}</p> : null}
+          {loadError ? (
+            <p role="status" className="catalog-note">
+              {services?.length
+                ? (lang === "ar"
+                    ? "نعرض آخر قائمة محفوظة. يرجى تأكيد الأسعار والتوفر عبر واتساب قبل الطلب."
+                    : "Showing the last saved catalog. Please confirm prices and availability on WhatsApp before ordering.")
+                : loadError}
+            </p>
+          ) : null}
           {services === null ? null : visibleServices.length ? (
             <ServicesSection
               services={visibleServices}

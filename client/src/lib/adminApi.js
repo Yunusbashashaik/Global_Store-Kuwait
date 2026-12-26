@@ -163,7 +163,7 @@ async function discoverApiBase() {
 }
 
 async function hasBackendApi() {
-  if (backendAvailable !== undefined) return backendAvailable;
+  if (backendAvailable === true) return true;
   await discoverApiBase();
   return Boolean(backendAvailable);
 }
@@ -407,8 +407,7 @@ async function loadCatalog() {
       /* fall through to last live catalog, never baked defaults */
     }
   }
-  const cached = cachedPublicServices();
-  if (cached) return cached;
+  // HomePage already has the saved list. Propagate outages so it labels stale prices.
   throw new Error("Catalog unavailable");
 }
 
