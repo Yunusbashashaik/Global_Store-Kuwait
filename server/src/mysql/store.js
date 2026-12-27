@@ -8,6 +8,19 @@ import { isSeasonalSettings, normalizeSeasonalSettings } from '../../../shared/s
 
 // GoDaddy secrets may contain literal backslash-n sequences instead of line breaks.
 function connectionSecurity(env) {
+  if (env.GODADDY_DB_TLS && !['true', 'false'].includes(env.GODADDY_DB_TLS)) {
+    throw new Error('GODADDY_DB_TLS must be true or false.');
+  }
+  if (env.GODADDY_DB_TLS === 'true') {
+    // GoDaddy Hosted Database supplies a private address without a certificate hostname.
+    if (isIP(env.DB_HOST) !== 4 || !/^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.)/.test(env.DB_HOST)) {
+      throw new Error('GODADDY_DB_TLS requires a private IPv4 address from GoDaddy.');
+    }
+    if (env.DB_SSL || env.DB_TLS_SERVERNAME || env.DB_SSL_CA || env.DB_SERVER_PUBLIC_KEY) {
+      throw new Error('Use GODADDY_DB_TLS separately from other DB SSL, TLS or public key settings.');
+    }
+    return { ssl: { rejectUnauthorized: true, verifyIdentity: false } };
+  }
   const pem = value => value.trim().replaceAll('\\n', '\n');
   if (env.DB_SSL === 'true' || env.DB_SSL_CA || env.DB_TLS_SERVERNAME) {
     if (env.DB_SERVER_PUBLIC_KEY) throw new Error('Choose either verified TLS or DB_SERVER_PUBLIC_KEY.');
@@ -54,7 +67,7 @@ export function createPool(env = process.env, reuseSession = false) {
     user: env.DB_USER, password: env.DB_PASSWORD, charset: 'utf8mb4', timezone: 'Z',
     connectionLimit: reuseSession ? 1 : 10, queueLimit: reuseSession ? 100 : 0, multipleStatements: false,
     ...connectionSecurity(env) };
-  // The managed endpoint must never trigger a second, app-initiated TLS handshake.
+  // Enable provider-compatible TLS only when explicitly configured.
   return mysql.createPool(options);
 }
 
