@@ -155,7 +155,7 @@ html[data-website-theme-preview] .header-whatsapp,html[data-website-theme-previe
   html[data-website-theme] .site-header .nav-links .nav-link-btn{border-radius:14px!important;}
   html[data-website-theme] .site-header .brand-text{border-radius:999px!important;}
 }
-/* Each selected theme owns a 3840:1970 wallpaper, with one responsive source loaded at a time. Original uses the unchanged defaults. */
+/* Every theme includes the approved OLED design in the original 3840:1970 aspect ratio. Select a responsive source for the display. */
 html[data-website-theme="liquid"]{--wallpaper-image:url("./wallpapers/liquid-wide.webp");}
 html[data-website-theme="aurora"]{--wallpaper-image:url("./wallpapers/aurora-wide.webp");}
 html[data-website-theme="prism"]{--wallpaper-image:url("./wallpapers/prism-wide.webp");}
@@ -465,4 +465,60 @@ body.rtl .home-main .hero-copy .hero-trust li {--trust-mask-dir:to left;}
 @keyframes kuwait-logo-orbit {to{transform:rotate(1turn);}}
 @media(prefers-reduced-motion:reduce) {
   :is(.site-header .brand-logo,.site-footer .logo-footer) .brand-mark-wrap::after {animation:none;}
+}
+
+/* Approved eight-theme transparent OLED collection: 8K assets are reserved
+   for very large / high-density displays; regular devices use optimized sizes. */
+@media(min-width:3841px), (min-width:2560px) and (min-resolution:2dppx) {
+  :root {--wallpaper-image:url("./kuwait-8k.webp");}
+  html[data-website-theme="liquid"] {--wallpaper-image:url("./wallpapers/liquid-8k.webp");}
+  html[data-website-theme="aurora"] {--wallpaper-image:url("./wallpapers/aurora-8k.webp");}
+  html[data-website-theme="prism"] {--wallpaper-image:url("./wallpapers/prism-8k.webp");}
+  html[data-website-theme="clay"] {--wallpaper-image:url("./wallpapers/clay-8k.webp");}
+  html[data-website-theme="cosmic"] {--wallpaper-image:url("./wallpapers/cosmic-8k.webp");}
+  html[data-website-theme="editorial"] {--wallpaper-image:url("./wallpapers/editorial-8k.webp");}
+  html[data-website-theme="jade"] {--wallpaper-image:url("./wallpapers/jade-8k.webp");}
+}
+
+/* The artwork reserves its left side for the heading. Keep the copy inside that
+   quiet area, so the store logo, Kuwait flag and OLED logos never sit behind it.
+   A subtle theme-coloured gradient supports readability without hiding the art. */
+@media(min-width:781px) {
+  html body .home-main .hero-banner-media {
+    background-image:
+      linear-gradient(90deg,color-mix(in srgb,var(--t-bg,#07111c) 42%,transparent) 0%,
+        color-mix(in srgb,var(--t-bg,#07111c) 20%,transparent) 25%,transparent 37%),
+      var(--wallpaper-image)!important;
+  }
+  .home-main .hero-copy {
+    max-width:min(33vw,42rem);
+    padding-inline-start:clamp(.4rem,1.25vw,1.2rem);
+    margin-inline-start:clamp(0rem,1vw,.75rem);
+  }
+  /* Both language layouts use the reserved physical left region. */
+  body.rtl .home-main .hero-layout {direction:ltr;}
+  body.rtl .home-main .hero-copy {
+    direction:rtl;text-align:right;
+    margin-left:clamp(0rem,1vw,.75rem);margin-right:0;
+  }
+}
+@media(min-width:781px) and (max-width:1100px) {
+  .home-main .hero-banner > .hero {padding-block:.7rem;}
+  .home-main .hero-copy .hero-badge {font-size:.59rem;letter-spacing:.025em;padding:.28rem .5rem;margin-bottom:.5rem;}
+  .home-main .hero-copy h1 {font-size:clamp(1.45rem,3.3vw,2.3rem);margin-bottom:.5rem;}
+  .home-main .hero-copy .hero-tagline {font-size:clamp(.72rem,1.25vw,.86rem);margin-bottom:.65rem;line-height:1.4;}
+  .home-main .hero-copy .hero-actions {gap:.35rem;margin-bottom:.55rem;}
+  .home-main .hero-copy .hero-actions .btn {font-size:.73rem;padding:.45rem .53rem;min-height:32px;gap:.3rem;line-height:1.25;}
+  .home-main .hero-copy .hero-actions svg {width:14px;height:14px;flex-shrink:0;}
+  .home-main .hero-copy .hero-trust {gap:.3rem;}
+  .home-main .hero-copy .hero-trust li {padding:4px 6px;align-items:center;}
+  .home-main .hero-copy .hero-trust-icon {width:27px;height:27px;}
+  .home-main .hero-copy .hero-trust strong {font-size:.76rem;}
+  .home-main .hero-copy .hero-trust span:not(.hero-trust-icon) {font-size:.68rem;}
+}
+@media(min-width:901px) and (max-width:1100px) {
+  .home-shell .home-main .hero-banner > .hero {padding-top:calc(var(--site-header-height) + .7rem);}
+}
+@media(min-width:1101px) {
+  .home-main .hero-copy .hero-tagline {max-width:37ch;}
 }
