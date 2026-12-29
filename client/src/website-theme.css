@@ -428,3 +428,41 @@ body.rtl .home-main .hero-copy .hero-trust li {--trust-mask-dir:to left;}
     --trust-fade-middle:65%;
   }
 }
+
+/* On native phone layouts only, let the store name float without its glass pill.
+   Keep the logo, animated wordmark, sizing and all desktop header styles intact. */
+@media(max-width:600px) {
+  html body .site-header .header-inner .brand-logo .brand-text {
+    background:transparent!important;
+    border-color:transparent!important;
+    box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+}
+
+/* A continuously orbiting, theme-coloured light stays on both
+   storefront logo circles on every viewport, without altering the logo image. */
+:is(.site-header .brand-logo,.site-footer .logo-footer) .brand-mark-wrap {
+    --logo-ring-a:var(--t-a,#79c9ff);
+    --logo-ring-b:var(--t-b,#a569ff);
+    position:relative;
+    border-color:var(--logo-ring-a);
+    box-shadow:0 0 3px var(--logo-ring-a),0 0 11px color-mix(in srgb,var(--logo-ring-a) 65%,transparent);
+  }
+  :is(.site-header .brand-logo,.site-footer .logo-footer) .brand-mark-wrap::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:1;
+    background:conic-gradient(from 0deg,var(--logo-ring-a),var(--logo-ring-b),color-mix(in srgb,var(--logo-ring-a) 28%,transparent),var(--logo-ring-a));
+    -webkit-mask-image:radial-gradient(circle closest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.5px));
+    mask-image:radial-gradient(circle closest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.5px));
+    animation:kuwait-logo-orbit 3.2s linear infinite;
+  }
+@keyframes kuwait-logo-orbit {to{transform:rotate(1turn);}}
+@media(prefers-reduced-motion:reduce) {
+  :is(.site-header .brand-logo,.site-footer .logo-footer) .brand-mark-wrap::after {animation:none;}
+}
