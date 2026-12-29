@@ -522,3 +522,72 @@ body.rtl .home-main .hero-copy .hero-trust li {--trust-mask-dir:to left;}
 @media(min-width:1101px) {
   .home-main .hero-copy .hero-tagline {max-width:min(37ch,90%);}
 }
+
+/* In follow-website mode, the active full-site palette also reaches the frame
+   and reflections around the original, unfiltered service artwork. */
+html[data-website-theme]:not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription{
+  --neon:var(--t-a);--liquid:var(--t-a);--soft:var(--t-b);
+}
+html[data-website-theme]:not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription .service-icon-mark{
+  border-color:color-mix(in srgb,var(--t-border) 72%,transparent)!important;
+  box-shadow:0 3px 10px #0004,0 0 7px color-mix(in srgb,var(--t-a) 24%,transparent)!important;
+}
+html[data-website-theme] .subscription-plan-glass .active .neon-plan-label i{
+  border-color:var(--t-a);background:var(--t-text);box-shadow:0 0 6px color-mix(in srgb,var(--t-a) 55%,transparent);
+}
+
+/* Original Kuwait: obsidian/navy glass with the blue light and warm golden
+   edge reflections of its entertainment room wallpaper. The actual service
+   images, prices, badges, geometry and independent card controls stay intact. */
+html:not([data-website-theme]):not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription{
+  --neon:#71bfff;--liquid:#71bfff;--soft:#d8ae69;
+  background:radial-gradient(ellipse at 96% 0%,#3a79bc42,transparent 58%),radial-gradient(ellipse at 1% 100%,#b9873b20,transparent 54%),linear-gradient(145deg,#172d47,#070d18 56%,#102337)!important;
+  border:1px solid #84baff8c!important;border-radius:22px!important;
+  box-shadow:inset 0 1px 1px #cfecff5c,inset 0 0 18px #67baff16,0 6px 18px #0008!important;
+  color:#eff8ff!important;
+}
+html:not([data-website-theme]):not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription::before{
+  inset:0!important;width:100%!important;height:100%!important;translate:none!important;rotate:none!important;
+  transform:none!important;animation:none!important;filter:none!important;box-shadow:none!important;border:0!important;
+  background:radial-gradient(ellipse 128% 56% at 1% -4%,transparent 90%,#96d8ff69 93%,transparent 97%),radial-gradient(ellipse 140% 60% at 100% 110%,transparent 88%,#e5b97457 94%,transparent 98%),linear-gradient(150deg,#ffffff12,transparent 42%,#73baff0d)!important;
+  opacity:1!important;
+}
+html:not([data-website-theme]):not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription::after{display:none!important;}
+html:not([data-website-theme]):not([data-website-card-override="true"]) .home-main .service-card :is(.service-card-name,.price-tag){
+  color:#eff8ff!important;text-shadow:none!important;
+}
+html:not([data-website-theme]):not([data-website-card-override="true"]) .home-main .service-card :is(.service-card-type,.service-price-label,.service-price-meta){
+  color:#b9cde3!important;text-shadow:none!important;
+}
+html:not([data-website-theme]):not([data-website-card-override="true"]) .home-main .service-card .price-tag{color:#f3d698!important;}
+html:not([data-website-theme]):not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription .service-icon-mark{
+  border-color:#85baff8c!important;box-shadow:0 3px 12px #0008,0 0 8px #72bfff38!important;
+}
+html:not([data-website-theme]):not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription .btn.btn-view-plans:not(:disabled):not([data-button-hover="liquid"]){
+  background:linear-gradient(135deg,#286bad,#174785 58%,#15315a)!important;color:#f5fbff!important;border:1px solid #92caff!important;
+  border-radius:999px!important;box-shadow:inset 0 1px 1px #d5edff80,0 3px 10px #579aff38!important;
+}
+html:not([data-website-theme]):not([data-website-card-override="true"]) body .home-main .card.service-card.neon-subscription .btn.btn-view-plans:disabled{
+  background:#242f41!important;color:#c6d4e4!important;border-color:#677d97!important;box-shadow:none!important;
+}
+
+/* Match the Original plan dialog to the same premium Kuwait glass palette;
+   retain the independently selected button hover behavior. */
+html:not([data-website-theme]) body .glass-modal.subscription-plan-glass{
+  background:radial-gradient(ellipse at top right,#214e7b,transparent 65%),linear-gradient(145deg,#132840,#070d18 70%)!important;
+  border:1px solid #84baff8c!important;box-shadow:inset 0 0 24px #79bfff21,0 14px 38px #0009!important;color:#eef8ff!important;
+}
+html:not([data-website-theme]) .subscription-plan-glass :is(.view-plans-desc,.neon-plan-options button,.glass-modal-close){
+  background:#112237!important;border-color:#88b8ed6e!important;color:#e7f1ff!important;
+}
+html:not([data-website-theme]) .subscription-plan-glass :is(.service-card-type,.neon-plan-label,.choose-plan-title,.plan-price){color:#e7f1ff!important;}
+html:not([data-website-theme]) .subscription-plan-glass .neon-plan-options .plan-price{color:#f3d698!important;}
+html:not([data-website-theme]) .subscription-plan-glass .neon-plan-options button.active{
+  border:2px solid #91caff!important;background:linear-gradient(125deg,#234e7d,#172a45)!important;box-shadow:0 0 12px #75bfff38!important;
+}
+html:not([data-website-theme]) .subscription-plan-glass .active .neon-plan-label i{
+  border-color:#85c4ff;background:#eff7ff;box-shadow:0 0 6px #75bfff66;
+}
+html:not([data-website-theme]) .subscription-plan-glass .btn-add-cart:not(:disabled):not([data-button-hover="liquid"]){
+  background:linear-gradient(135deg,#286bad,#174785 58%,#15315a)!important;color:#f5fbff!important;border-color:#92caff!important;box-shadow:0 0 12px #75bfff38!important;
+}
