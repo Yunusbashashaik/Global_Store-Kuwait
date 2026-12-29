@@ -370,28 +370,61 @@ body .home-main .catalog-band .services-grid{
   }
 }
 
-/* Fade only the panel decoration on the three hero benefits, not their text or
-   icons. The original and every whole-site preset keep their existing sizing. */
-.home-main .hero-copy .hero-trust li{
-  position:relative;isolation:isolate;
-  background:transparent!important;border-color:transparent!important;
-  box-shadow:none!important;backdrop-filter:none!important;
+/* Let the three hero benefits dissolve into the wallpaper at their far edge.
+   Only the glass surface is masked; the original icons and copy remain crisp. */
+.home-main .hero-copy .hero-trust li {
+  position:relative;
+  isolation:isolate;
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
   --trust-panel-bg:linear-gradient(125deg,rgba(29,74,144,.43),rgba(8,18,36,.73));
   --trust-panel-border:1px solid rgba(119,184,255,.29);
   --trust-panel-shadow:inset 0 1px 0 rgba(255,255,255,.11);
   --trust-mask-dir:to right;
+  --trust-fade-start:28%;
+  --trust-fade-middle:46%;
 }
-html[data-website-theme] .home-main .hero-copy .hero-trust li{
+html[data-website-theme] .home-main .hero-copy .hero-trust li {
   --trust-panel-bg:var(--t-card);
   --trust-panel-border:1px solid var(--t-border);
   --trust-panel-shadow:var(--t-shadow);
 }
-.home-main .hero-copy .hero-trust li::before{
-  content:"";position:absolute;inset:-1px;border-radius:inherit;
-  background:var(--trust-panel-bg);border:var(--trust-panel-border);
-  box-shadow:var(--trust-panel-shadow);backdrop-filter:blur(9px);
-  pointer-events:none;z-index:-1;
-  -webkit-mask-image:linear-gradient(var(--trust-mask-dir),#000 0%,#000 28%,rgba(0,0,0,.82) 46%,rgba(0,0,0,.22) 78%,transparent 100%);
-  mask-image:linear-gradient(var(--trust-mask-dir),#000 0%,#000 28%,rgba(0,0,0,.82) 46%,rgba(0,0,0,.22) 78%,transparent 100%);
+body.rtl .home-main .hero-copy .hero-trust li {--trust-mask-dir:to left;}
+.home-main .hero-copy .hero-trust li::before {
+  content:"";
+  position:absolute;
+  inset:-1px;
+  border:var(--trust-panel-border);
+  border-radius:inherit;
+  box-shadow:var(--trust-panel-shadow);
+  background:var(--trust-panel-bg);
+  backdrop-filter:blur(9px);
+  z-index:-1;
+  pointer-events:none;
+  -webkit-mask-image:linear-gradient(var(--trust-mask-dir),#000 0%,#000 var(--trust-fade-start),rgba(0,0,0,.82) var(--trust-fade-middle),rgba(0,0,0,.22) 78%,transparent 100%);
+  mask-image:linear-gradient(var(--trust-mask-dir),#000 0%,#000 var(--trust-fade-start),rgba(0,0,0,.82) var(--trust-fade-middle),rgba(0,0,0,.22) 78%,transparent 100%);
 }
-body.rtl .home-main .hero-copy .hero-trust li{--trust-mask-dir:to left;}
+/* Desktop, tablet and mobile desktop-site all use the same elegant stacked
+   benefits. Preserve the existing compact three-column native-phone layout. */
+@media(min-width:601px) {
+  .home-main .hero-copy .hero-trust {
+    grid-template-columns:minmax(0,1fr);
+    gap:.5rem;
+  }
+  .home-main .hero-copy .hero-trust li {
+    width:100%;
+    max-width:100%;
+    padding:7px 6px;
+    overflow-wrap:anywhere;
+  }
+  .home-main .hero-copy .hero-trust-icon {width:30px;height:30px;}
+}
+/* On compact three-column cards, retain more glass underneath the centered text. */
+@media(max-width:600px) {
+  .home-main .hero-copy .hero-trust li {
+    --trust-fade-start:50%;
+    --trust-fade-middle:65%;
+  }
+}
