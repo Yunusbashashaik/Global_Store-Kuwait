@@ -120,7 +120,7 @@ See `Tech. Document` for full product requirements.
 Pushes to **`main`** run [`.github/workflows/deploy-pages-actions.yml`](.github/workflows/deploy-pages-actions.yml). There is no `gh-pages` deploy.
 
 1. Open **https://github.com/Yunusbashashaik/Global_Store-Kuwait/settings/pages**
-2. **Source:** GitHub Actions → Save
+2. **Source:** Deploy from a branch → main → / (root) → Save
 3. Open **https://yunusbashashaik.github.io/Global_Store-Kuwait/**
 
 The live catalog, Admin, and complaints need **GoDaddy Node** (`git pull origin main`, then `npm run build && npm start`).

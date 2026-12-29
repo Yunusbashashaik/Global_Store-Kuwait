@@ -9,12 +9,12 @@ URL: **https://yunusbashashaik.github.io/Global_Store-Kuwait/**
 Do not open `https://yunusbashashaik.github.io/` — that is not this repo.
 
 1. Open **https://github.com/Yunusbashashaik/Global_Store-Kuwait/settings/pages**
-2. **Build and deployment** → **Source:** **GitHub Actions** (not “Deploy from a branch”)
+2. **Build and deployment** → **Source:** **Deploy from a branch**, **main**, **/ (root)**
 3. Save
-4. Push to **`main`** (or Actions → **Deploy Pages from main** → Run workflow)
+4. Push to **`main`** (or Actions → **Deploy site on main** → Run workflow)
 5. Open the URL above
 
-Pages is a **static** copy of the catalog in Git. It has no Node `/api`. Admin login and complaint SMTP need GoDaddy (or any Node host).
+The workflow builds the storefront and commits generated static files on main. Pages is a **static** preview, not the live catalog database. It has no Node `/api`. Admin login and complaint SMTP need GoDaddy (or any Node host).
 
 ## GoDaddy (Node.js) — this is the live store
 
@@ -36,6 +36,6 @@ Use **`main`**. Node builds the site at `/` and serves the API.
 
 `npm run build` uses base `/` so it matches a real domain. Do **not** set `VITE_BASE_PATH=/Global_Store-Kuwait/` on GoDaddy.
 
-The 42 services and photos are in `shared/defaultServices.js` and `client/public/service-images/`. Every `npm start` / Passenger start loads them from that code, so they do not vanish.
+The starter catalog and bundled artwork are in `shared/defaultServices.js` and `client/public/service-images/`. Existing live services and settings are persisted in the configured database; redeploying does not replace them.
 
-To update services later: change those files on **`main`**, pull on GoDaddy, `npm run build`, restart.
+To update the live catalog later, use the existing Admin Panel; no source edit or reseeding is required.

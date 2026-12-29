@@ -1,51 +1,65 @@
-name: Deploy Pages from main
+name: Deploy site on main
 
-# Builds the storefront from main. No gh-pages branch.
-# Settings → Pages → Source: GitHub Actions
-# Site: https://yunusbashashaik.github.io/Global_Store-Kuwait/
+# Single-branch deploy. Builds the client and commits the site to the repo root.
+# GitHub Pages should use: branch main · folder / (root)
+# https://yunusbashashaik.github.io/Global_Store-Kuwait/
 
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "index.html"
+      - "404.html"
+      - "assets/**"
+      - ".nojekyll"
+      - "service-images/**"
+      - "brand-logo.jpg"
+      - "kuwait-living-room.jpg"
+      - "favicon.ico"
+      - "logo.svg"
+      - "runtime-config.js"
+      - "robots.txt"
+      - "sitemap.xml"
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages-actions
+  group: pages-deploy-main
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
+
       - run: npm ci
+
       - name: Build client
         run: npm run build -w client
         env:
           VITE_BASE_PATH: /Global_Store-Kuwait/
-      - name: SPA fallback + Jekyll bypass
-        run: |
-          cp client/dist/index.html client/dist/404.html
-          touch client/dist/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: client/dist
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Publish built site to repository root on main
+        run: |
+          rm -rf assets
+          cp -a client/dist/. .
+          cp client/dist/index.html 404.html
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html 404.html .nojekyll assets service-images brand-logo.jpg logo.svg kuwait-living-room.jpg \
+            favicon.ico runtime-config.js robots.txt sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No Pages files changed"
+            exit 0
+          fi
+          git commit -m "Publish GitHub Pages from main root"
+          git push origin HEAD:main
