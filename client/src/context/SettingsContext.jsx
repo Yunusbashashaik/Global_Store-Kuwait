@@ -1,4 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { normalizeWebsiteTheme } from "@shared/websiteTheme.js";
+import { applyWebsiteTheme, initialWebsiteTheme, websiteThemePreview } from "../lib/websiteThemeRuntime.js";
 import { DEFAULT_SETTINGS } from "../data/defaultSettings.js";
 import { cachedPublicSettings, fetchPublicSettings } from "../lib/adminApi.js";
 
@@ -9,13 +11,18 @@ const SettingsContext = createContext({
 
 export function SettingsProvider({ children }) {
   const [settings, setSettings] = useState(
-    () => cachedPublicSettings() || DEFAULT_SETTINGS,
+    () => {
+      const cached=cachedPublicSettings() || DEFAULT_SETTINGS;
+      return {...cached, websiteTheme:initialWebsiteTheme() || normalizeWebsiteTheme(cached.websiteTheme)};
+    },
   );
 
+  const revision = useRef(0);
   const refreshSettings = useCallback(async () => {
+    const request = ++revision.current;
     try {
       const next = await fetchPublicSettings();
-      if (next) setSettings(next);
+      if (next && request === revision.current) setSettings(next);
     } catch {
       /* keep last known settings */
     }
@@ -23,16 +30,33 @@ export function SettingsProvider({ children }) {
 
   useEffect(() => {
     refreshSettings();
-    const onUpdate = () => {
-      refreshSettings();
+    const onUpdate = (event) => {
+      if (event.detail) {
+        // Apply the saved season immediately, even over an open admin dialog.
+        revision.current++;
+        setSettings(event.detail);
+      } else {
+        refreshSettings();
+      }
     };
+    const poll = () => {
+      if (!document.hidden) refreshSettings();
+    };
+    const interval = window.setInterval(poll, 30000);
+    document.addEventListener("visibilitychange", poll);
     window.addEventListener("gs:settings-updated", onUpdate);
-    return () => window.removeEventListener("gs:settings-updated", onUpdate);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", poll);
+      window.removeEventListener("gs:settings-updated", onUpdate);
+    };
   }, [refreshSettings]);
 
+  const effectiveSettings=useMemo(()=>({...settings,websiteTheme:websiteThemePreview?.value || normalizeWebsiteTheme(settings.websiteTheme)}),[settings]);
+  useLayoutEffect(()=>applyWebsiteTheme(effectiveSettings.websiteTheme),[effectiveSettings.websiteTheme]);
   const value = useMemo(
-    () => ({ settings }),
-    [settings],
+    () => ({ settings:effectiveSettings, refreshSettings }),
+    [effectiveSettings, refreshSettings],
   );
 
   return (

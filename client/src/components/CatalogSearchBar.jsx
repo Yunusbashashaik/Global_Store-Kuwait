@@ -1,3 +1,5 @@
+import { useRef } from "react";
+
 export default function CatalogSearchBar({
   id,
   className,
@@ -5,10 +7,12 @@ export default function CatalogSearchBar({
   onQueryChange,
   placeholder,
   label,
+  clearLabel,
 }) {
+  const input = useRef(null);
   return (
-    <label className={`catalog-search ${className || ""}`.trim()} htmlFor={id}>
-      <span className="visually-hidden">{label}</span>
+    <div className={`catalog-search ${className || ""}`.trim()}>
+      <label className="visually-hidden" htmlFor={id}>{label}</label>
       <svg className="catalog-search-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path
           fill="currentColor"
@@ -16,6 +20,7 @@ export default function CatalogSearchBar({
         />
       </svg>
       <input
+        ref={input}
         id={id}
         type="search"
         enterKeyHint="search"
@@ -25,6 +30,19 @@ export default function CatalogSearchBar({
         placeholder={placeholder}
         onChange={(event) => onQueryChange(event.target.value)}
       />
-    </label>
+      {query && (
+        <button
+          type="button"
+          className="catalog-search-clear"
+          aria-label={clearLabel}
+          onClick={() => {
+            onQueryChange("");
+            input.current?.focus();
+          }}
+        >
+          ×
+        </button>
+      )}
+    </div>
   );
 }

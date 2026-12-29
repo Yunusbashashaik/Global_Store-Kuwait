@@ -1,3 +1,4 @@
+import { normalizePopular } from "../../../shared/themeCustomization.js";
 import { persistAdminState } from "../db/persist.js";
 import { getDb } from "../db/connection.js";
 import { loadImageData } from "../services/serviceImages.js";
@@ -28,6 +29,7 @@ function rowToService(row) {
     imageUrl: row.image_url || null,
     imageData: row.image_data || null,
     outOfStock,
+    popular: Boolean(row.popular),
     offerType,
     offerExpiresAt: offerType === OFFER_TYPES.NONE ? null : row.offer_expires_at || null,
     sortOrder: row.sort_order,
@@ -93,7 +95,11 @@ export function listServices() {
 }
 
 export function listPublicServices(now = Date.now()) {
-  return listServices().filter((service) => !isExpiredOffer(service, now));
+  return getDb().prepare("SELECT * FROM services ORDER BY sort_order ASC, name_en ASC").all().map(row => {
+    const service = rowToService(row);
+    const { imageData, ...rest } = service;
+    return { ...rest, imageSrc: imageData ? "/api/services/" + encodeURIComponent(service.id) + "/image" : null };
+  }).filter(service => !isExpiredOffer(service, now));
 }
 
 export function getServiceById(id) {
@@ -125,11 +131,11 @@ export function insertService(data, options = {}) {
     `INSERT INTO services (
       id, icon, accent, type_en, type_ar, name_en, name_ar,
       description_en, description_ar, price_month, price_year,
-      image_url, image_data, out_of_stock, offer_type, offer_expires_at, sort_order, updated_at
+      image_url, image_data, out_of_stock, popular, offer_type, offer_expires_at, sort_order, updated_at
     ) VALUES (
       @id, @icon, @accent, @typeEn, @typeAr, @nameEn, @nameAr,
       @descriptionEn, @descriptionAr, @priceMonth, @priceYear,
-      @imageUrl, @imageData, @outOfStock, @offerType, @offerExpiresAt, @sortOrder, datetime('now')
+      @imageUrl, @imageData, @outOfStock, @popular, @offerType, @offerExpiresAt, @sortOrder, datetime('now')
     )`,
   ).run({
     id: data.id,
@@ -146,6 +152,7 @@ export function insertService(data, options = {}) {
     imageUrl: data.imageUrl || null,
     imageData: data.imageData || loadImageData(data.id, data.imageUrl) || null,
     outOfStock: outOfStock ? 1 : 0,
+    popular: normalizePopular(data.popular) ? 1 : 0,
     offerType: offer.offerType,
     offerExpiresAt: offer.offerExpiresAt,
     sortOrder: data.sortOrder ?? nextOrder,
@@ -198,6 +205,7 @@ export function updateService(id, patch, options = {}) {
     priceMonth: outOfStock ? 0 : nextPrices.month,
     priceYear: outOfStock ? 0 : nextPrices.year,
     outOfStock: outOfStock ? 1 : 0,
+    popular: normalizePopular(patch.popular, current.popular) ? 1 : 0,
     offerType: offer.offerType,
     offerExpiresAt: offer.offerExpiresAt,
   };
@@ -218,6 +226,7 @@ export function updateService(id, patch, options = {}) {
         price_month = @priceMonth,
         price_year = @priceYear,
         out_of_stock = @outOfStock,
+        popular = @popular,
         offer_type = @offerType,
         offer_expires_at = @offerExpiresAt,
         updated_at = datetime('now')

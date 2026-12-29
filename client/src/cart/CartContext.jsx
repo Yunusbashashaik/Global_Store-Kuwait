@@ -36,12 +36,12 @@ function cartImageUrl(service) {
   return service?.id ? `/api/services/${service.id}/image` : null;
 }
 
-export function CartProvider({ children }) {
-  const [items, setItems] = useState(() => loadCart());
+export function CartProvider({ children, preview = false }) {
+  const [items, setItems] = useState(() => preview ? [] : loadCart());
 
   useEffect(() => {
-    localStorage.setItem(CART_KEY, JSON.stringify(items));
-  }, [items]);
+    if(!preview)localStorage.setItem(CART_KEY, JSON.stringify(items));
+  }, [items,preview]);
 
   const addItem = useCallback((service, duration, unitPrice) => {
     const key = itemKey(service.id, duration);

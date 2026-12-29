@@ -147,6 +147,7 @@ export class JsonDatabase {
         image_url: p.imageUrl,
         image_data: p.imageData || null,
         out_of_stock: p.outOfStock,
+        popular: p.popular || 0,
         offer_type: p.offerType || "none",
         offer_expires_at: p.offerExpiresAt || null,
         sort_order: p.sortOrder,
@@ -177,6 +178,7 @@ export class JsonDatabase {
         price_month: p.priceMonth,
         price_year: p.priceYear,
         out_of_stock: p.outOfStock,
+        popular: p.popular ?? current.popular ?? 0,
         offer_type: p.offerType ?? current.offer_type ?? "none",
         offer_expires_at:
           p.offerExpiresAt === undefined ? current.offer_expires_at || null : p.offerExpiresAt,

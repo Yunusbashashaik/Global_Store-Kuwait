@@ -1,0 +1,115 @@
+/* Approved Kuwait motion: a short logo introduction, straight upward page reveal,
+   translucent always-visible navigation and one illuminated brand-wordmark sweep. */
+.app-shell { --site-header-height:69px; }
+.site-header,.site-header.is-scrolled {
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.site-header .brand-mark-wrap{border-radius:50%;border:1px solid #a8d6ff80;box-shadow:inset 0 1px 0 #ffffff26,0 3px 12px #0005;}
+.site-header .brand-text {
+  border-radius:999px;background:linear-gradient(135deg,#10223ab0,#091323a8);
+  border:1px solid #a2c6fb4d;padding:.45rem .7rem;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.site-header .brand-wordmark,.site-header .brand-wordmark span {
+  background:linear-gradient(115deg,#add1ff 5%,#eef9ff 30%,#ffffff 41%,#7ebeff 56%,#d7eeff 80%,#a8caff);
+  background-size:240% 100%;background-position:100% 50%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  font-weight:850;filter:drop-shadow(0 1px 3px #66adff55);
+  animation:oman-brand-glass 1.35s ease-out both;
+}
+.app-shell[data-entrance=true] .site-header .brand-wordmark,.app-shell[data-entrance=true] .site-header .brand-wordmark span{animation-delay:1.05s;}
+@keyframes oman-brand-glass{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+@media(min-width:1101px){
+  .site-header .site-nav{justify-self:center;max-width:100%;min-width:0}
+  .site-header .nav-links{
+    width:max-content;max-width:100%;gap:.10rem;padding:.25rem .45rem;
+    border-radius:999px;border:1px solid #a2caff50;
+    background:linear-gradient(135deg,#091b30a8,#0a1025b8);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:inset 0 1px 0 #ffffff15,0 4px 14px #04091330;
+  }
+}
+.site-header .header-actions :is(.header-icon-btn,.lang-menu-toggle,.nav-toggle){
+  border-radius:50%!important;width:44px;height:44px;
+  background:linear-gradient(145deg,#416bb34d,#101e35bc)!important;
+  border:1px solid #b2d9ff70!important;box-shadow:inset 0 1px 0 #ffffff2e,0 3px 11px #0004!important;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.site-header .header-actions .header-whatsapp{color:#5bf5a0!important;}
+.site-header .header-actions :is(.header-icon-btn,.lang-menu-toggle,.nav-toggle):is(:hover,[aria-expanded="true"],:focus-visible){
+  background:linear-gradient(155deg,#5d9ce39c,#163a70d4)!important;border-color:#b1deff!important;
+  box-shadow:inset 0 1px 0 #ffffff4d,0 0 12px #75c3ff66!important;
+}
+.site-header .header-actions .lang-menu-toggle{gap:1px;font-size:12px;}
+.site-header .nav-links a.nav-link-btn[data-active=true]{color:#eff8ff;background:linear-gradient(115deg,#458fff55,#6448da3d);border:1px solid #7abeff99;}
+.site-header .nav-links a.nav-link-btn{border:1px solid transparent;font-size:.85rem;padding-inline:.45rem;border-radius:12px;}
+@media(min-width:901px){
+  /* The same image extends behind the transparent header. Preserve total homepage height. */
+  .home-shell .site-header {margin-bottom:calc(-1 * var(--site-header-height));}
+  .home-shell .hero-banner{
+    padding-top:calc(clamp(1.25rem,3vw,2.4rem) + var(--site-header-height));
+    min-height:calc(min(88vh,760px,51.3vw) + var(--site-header-height));
+  }
+}
+@media(max-width:1100px){.site-header .site-nav.open{width:min(360px,calc(100vw - 24px));}}
+@media(max-width:720px){
+  .site-header .brand-text{padding:.20rem .32rem;background:linear-gradient(135deg,#10223ab0,#091323a8);border:1px solid #a2c6fb30;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+  .site-header .brand-wordmark{font-weight:800;}
+}
+@media(max-width:600px){
+  .site-header .header-actions :is(.header-icon-btn,.lang-menu-toggle,.nav-toggle){width:36px;height:36px;}
+  .site-header .header-actions .lang-menu-toggle{font-size:10px;}
+}
+@media(max-width:350px){.site-header .header-actions :is(.header-icon-btn,.lang-menu-toggle,.nav-toggle){width:33px;height:33px;}}
+/* Intro is a presentation-only layer; actual content binds underneath immediately. */
+html:has(.app-shell[data-entrance=true]) {overflow:hidden;}
+.website-entrance{
+  position:fixed;inset:0;z-index:190;width:100%;height:100%;border:0;padding:0;margin:0;overflow:hidden;
+  display:grid;place-items:center;background:#040915;color:#eaf6ff;cursor:pointer;
+  isolation:isolate;animation:kuwait-welcome-exit 1.48s cubic-bezier(.38,0,.20,1) .82s both;
+}
+.website-entrance::before{
+  content:"";position:absolute;inset:-10px;z-index:-1;
+  background-image:linear-gradient(#020710b7,#020710cf),var(--wallpaper-image);
+  background-position:center;background-size:cover;filter:blur(9px);
+}
+.website-entrance-copy{display:grid;place-items:center;gap:12px;max-width:94%;text-align:center;}
+.website-entrance-logo{width:clamp(106px,15vw,176px);aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:50%;border:1px solid #78bfff;background:#040a16;box-shadow:0 0 30px #429dff3b;}
+.website-entrance-logo img{width:87%;height:87%;border-radius:50%;object-fit:cover;}
+.website-entrance-logo i{position:absolute;inset:-44%;border:1px solid transparent;border-inline-end-color:#4ba8ff77;border-radius:50%;animation:oman-logo-ring .85s var(--ease) both;}
+.website-entrance-logo i:nth-child(2){inset:-68%;border-color:transparent;border-block-start-color:#4ba8ff48;animation-delay:.08s;}
+.website-entrance-logo i:nth-child(3){inset:-86%;border-color:transparent;border-inline-end-color:#57a4ff30;animation-delay:.12s;}
+.website-entrance-copy strong{font-size:clamp(1.6rem,3vw,2.4rem);letter-spacing:.08em;font-weight:850;}
+.website-entrance-copy small{font-size:clamp(.62rem,1.1vw,.88rem);color:#9cc7f7;letter-spacing:.06em;}
+.app-shell[data-entrance=true] {
+  animation:kuwait-welcome-enter 1.48s cubic-bezier(.38,0,.20,1) .82s both;
+}
+@keyframes kuwait-welcome-exit{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-100%,0)}}
+@keyframes kuwait-welcome-enter{from{transform:translate3d(0,100dvh,0)}to{transform:none}}
+@keyframes oman-logo-ring{from{transform:rotate(-42deg);opacity:.3}to{transform:rotate(64deg);opacity:1}}
+/* Keep content stable and avoid GPU work on offscreen decorative animations. */
+.hero-copy{transform:none;will-change:auto;}
+[data-reveal].is-revealed{will-change:auto;}
+body .home-main .card.service-card[data-card-offscreen=true]::before,
+body .home-main .card.service-card[data-card-offscreen=true] .card-atmosphere *,
+body .home-main .card.service-card[data-card-offscreen=true] .service-offer-badge {animation-play-state:paused!important;}
+@media(prefers-reduced-motion:reduce){
+  .website-entrance{display:none!important;animation:none!important;}
+  .app-shell[data-entrance=true],.site-header .brand-wordmark,.site-header .brand-wordmark span{animation:none!important;transform:none!important;}
+  html:has(.app-shell[data-entrance=true]){overflow:auto;}
+}
+
+/* Keep SH mark, navigation and action icons stationary. Only the header name
+   glass pill disappears away from the very top; footer identity is unaffected. */
+.site-header .brand-text{
+  opacity:1;visibility:visible;transform:translateY(0);
+  transition:opacity .32s var(--ease),transform .32s var(--ease),visibility 0s linear;
+}
+.site-header.is-scrolled .brand-text{
+  opacity:0;visibility:hidden;transform:translateY(-5px);
+  transition-delay:0s,0s,.32s;
+}
+@media(prefers-reduced-motion:reduce){
+  .site-header .brand-text,.site-header.is-scrolled .brand-text{transition:none;transform:none;}
+}

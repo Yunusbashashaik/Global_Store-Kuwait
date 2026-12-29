@@ -38,7 +38,7 @@ export function serviceImageCandidates(service) {
   const id = service?.id || "";
   const updatedAt = service?.updatedAt || "";
   const bundled = serviceImageUrl(id);
-  const list = service.imageSrc ? [service.imageSrc] : [];
+  const list = service.imageSrc ? [withCacheBust(service.imageSrc, updatedAt)] : [];
   const inline = inlineSrc(service);
   if (inline) list.push(inline);
   if (hasCustomUpload(service) && id) {

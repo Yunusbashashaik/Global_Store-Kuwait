@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { serviceImageCandidates } from "../lib/serviceImageSrc.js";
 
 /** Brand artwork from DB upload or static public assets, with SVG fallback. */
-export default function ServiceIcon({ service, size = "md" }) {
+export default function ServiceIcon({ service, size = "md", eager = false }) {
   const accent = service.accent || "#0055ff";
   const id = service.id || "";
   const name = service.nameEn || id;
@@ -31,7 +31,8 @@ export default function ServiceIcon({ service, size = "md" }) {
             className="service-icon-img"
             src={imageUrl}
             alt=""
-            loading="lazy"
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "low" : "auto"}
             decoding="async"
             onError={() => {
               setIndex((current) => {

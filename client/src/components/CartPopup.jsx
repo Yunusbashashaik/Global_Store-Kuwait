@@ -21,6 +21,7 @@ function cartServiceForIcon(item) {
     nameEn: item.nameEn || live?.nameEn,
     accent: item.accent || live?.accent,
     imageUrl,
+    imageSrc: live?.imageSrc,
     imageData: live?.imageData || item.imageData || null,
     updatedAt: live?.updatedAt || item.updatedAt,
   };

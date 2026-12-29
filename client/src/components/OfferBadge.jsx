@@ -16,7 +16,7 @@ export default function OfferBadge({ service, t, lang, inline = false }) {
   if (!isActiveOffer(service, now)) return null;
 
   const countdown = formatCountdown(remainingOfferMs(service, now));
-  const label = service.offerType === "eid" ? t.offerEid : t.offerSpecial;
+  const label = service.offerType === "eid" ? t.offerEid : service.offerType === "newYear" ? t.offerNewYear : t.offerSpecial;
   const className = [
     "service-oos-badge",
     "service-offer-badge",

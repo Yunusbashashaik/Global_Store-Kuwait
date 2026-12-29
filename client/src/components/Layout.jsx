@@ -11,6 +11,11 @@ import { cachedPublicServices } from "../lib/adminApi.js";
 import { filterPublicServices } from "@shared/offers.js";
 import { useSettings } from "../context/SettingsContext.jsx";
 import AdminPanel from "./AdminPanel.jsx";
+import FooterAtmosphere from "./FooterAtmosphere.jsx";
+import WebsiteFooterAtmosphere from "./WebsiteFooterAtmosphere.jsx";
+import { websiteFooterScene } from "@shared/websiteTheme.js";
+import { DEFAULT_FOOTER_THEME } from "@shared/themeCustomization.js";
+import { footerAppearance } from "../lib/themeAppearance.js";
 import ComplaintForm from "./ComplaintForm.jsx";
 import CartPopup from "./CartPopup.jsx";
 import GlassModal from "./GlassModal.jsx";
@@ -19,6 +24,11 @@ import OwnerBlock from "./OwnerBlock.jsx";
 import SocialLinks from "./SocialLinks.jsx";
 import { useCart } from "../cart/CartContext.jsx";
 import useScrollMotion from "../hooks/useScrollMotion.js";
+import WebsiteEntrance from "./WebsiteEntrance.jsx";
+import { websiteThemePreview } from "../lib/websiteThemeRuntime.js";
+
+const smoothBehavior = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+const normalNavigation = event => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 function formatWhatsAppDisplay(num) {
   const digits = String(num || "").replace(/\D/g, "");
@@ -29,8 +39,15 @@ export default function Layout({ lang, setLang, t }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { settings } = useSettings();
+  const footerScene = websiteFooterScene(settings.websiteTheme);
   const isHome = location.pathname === "/" || location.pathname === "";
   const [modal, setModal] = useState(null);
+  const [activeSection, setActiveSection] = useState(null);
+  const introEnabled = settings.websiteTheme.introEnabled && (!websiteThemePreview || websiteThemePreview.intro);
+  const [entrance, setEntrance] = useState(() => isHome && introEnabled && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const showEntrance=entrance && introEnabled;
+  const [brandCycle, setBrandCycle] = useState(0);
+  const finishEntrance = useCallback(() => { setEntrance(false); setBrandCycle(v => v + 1); }, []);
   const [adminOpen, setAdminOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [subsOpen, setSubsOpen] = useState(false);
@@ -43,6 +60,7 @@ export default function Layout({ lang, setLang, t }) {
   const langRef = useRef(null);
   const shellRef = useRef(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const activeNav = modal || (!isHome ? "complaint" : location.hash ? "subscriptions" : activeSection);
   useScrollMotion(shellRef);
   const { totalItems } = useCart();
 
@@ -130,30 +148,48 @@ export default function Layout({ lang, setLang, t }) {
   }, [lang]);
 
   const goHome = useCallback(() => {
+    setActiveSection("home");
     setModal(null);
     setMenuOpen(false);
     setSubsOpen(false);
     if (isHome) {
       if (window.location.hash) {
-        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+        navigate("/", { replace: true });
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: smoothBehavior() });
       return;
     }
     navigate("/");
   }, [isHome, navigate]);
 
-  const reloadHome = useCallback((event) => {
+  const handleHomeLink = useCallback(event => {
+    if (!normalNavigation(event)) return;
     event.preventDefault();
-    window.location.assign("/");
-  }, []);
+    goHome();
+  }, [goHome]);
+
+  // On the homepage the logo plays the approved glass reflection in place.
+  // From other pages (or in a new tab) it is still a real homepage link.
+  const handleLogo = useCallback(event => {
+    if (!normalNavigation(event)) return;
+    if (isHome) event.preventDefault();
+    setBrandCycle(v => v + 1);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    shellRef.current?.querySelectorAll(".header-actions .header-icon-btn, .header-actions .lang-menu-toggle, .header-actions .nav-toggle")
+      .forEach((el, index) => {
+        if (!el.animate) return;
+        el.animate([{transform:"translateY(0)"},{transform:"translateY(-3px)"},{transform:"translateY(0)"}],
+          {duration:380,delay:index*65,easing:"ease-in-out"});
+      });
+  }, [isHome]);
 
   const openServices = useCallback(() => {
+    setActiveSection("subscriptions");
     setSubsOpen(false);
     setMenuOpen(false);
     setModal(null);
     if (isHome) {
-      document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById("services")?.scrollIntoView({ behavior: smoothBehavior() });
     } else {
       sessionStorage.setItem("gs_scroll_services", "1");
       navigate("/#services");
@@ -177,7 +213,7 @@ export default function Layout({ lang, setLang, t }) {
     }
     sessionStorage.removeItem("gs_scroll_services");
     requestAnimationFrame(() => {
-      document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById("services")?.scrollIntoView({ behavior: smoothBehavior() });
     });
   }, [location.hash, location.pathname, location.search, isHome]);
 
@@ -190,24 +226,27 @@ export default function Layout({ lang, setLang, t }) {
   }, [openModal]);
 
   return (
-    <div className="app-shell" ref={shellRef}>
+    <>
+    <WebsiteEntrance active={showEntrance} onFinish={finishEntrance} lang={lang} theme={settings.websiteTheme}/>
+    <div className={`app-shell${isHome ? " home-shell" : ""}`} ref={shellRef} data-entrance={showEntrance ? "true" : undefined} inert={showEntrance ? true : undefined}>
       <header className="site-header">
         <div className="container header-inner">
-          <Link to="/" className="logo" aria-label="Global Store" onClick={reloadHome}>
-            <Logo showTagline />
+          <Link to="/" className="logo" aria-label="GlobalStore.com" onClick={handleLogo}>
+            <Logo key={brandCycle} showTagline />
           </Link>
 
           <nav className={`site-nav${menuOpen ? " open" : ""}`} aria-label="Primary">
             <ul className="nav-links">
               <li>
-                <button type="button" className="nav-link-btn" onClick={goHome}>
+                <Link to="/" className="nav-link-btn" data-active={activeNav === "home"} onClick={handleHomeLink}>
                   {t.navHome}
-                </button>
+                </Link>
               </li>
               <li className={`nav-dropdown${subsOpen ? " open" : ""}`} ref={subsRef}>
                 <button
                   type="button"
                   className="nav-link-btn"
+                  data-active={activeNav === "subscriptions" || subsOpen}
                   aria-expanded={subsOpen}
                   aria-haspopup="true"
                   onClick={() => setSubsOpen((v) => !v)}
@@ -228,6 +267,7 @@ export default function Layout({ lang, setLang, t }) {
                           href={`/#${service.id}`}
                           onClick={(e) => {
                             e.preventDefault();
+                            setActiveSection("subscriptions");
                             setSubsOpen(false);
                             setMenuOpen(false);
                             navigate(`/#${service.id}`);
@@ -253,6 +293,9 @@ export default function Layout({ lang, setLang, t }) {
                 <button
                   type="button"
                   className="nav-link-btn"
+                  data-active={activeNav === "how"}
+                  aria-haspopup="dialog"
+                  aria-expanded={modal === "how"}
                   onClick={() => openModal("how")}
                 >
                   {t.navHowItWorks}
@@ -262,6 +305,9 @@ export default function Layout({ lang, setLang, t }) {
                 <button
                   type="button"
                   className="nav-link-btn"
+                  data-active={activeNav === "about"}
+                  aria-haspopup="dialog"
+                  aria-expanded={modal === "about"}
                   onClick={() => openModal("about")}
                 >
                   {t.aboutTitle}
@@ -271,6 +317,9 @@ export default function Layout({ lang, setLang, t }) {
                 <button
                   type="button"
                   className="nav-link-btn"
+                  data-active={activeNav === "contact"}
+                  aria-haspopup="dialog"
+                  aria-expanded={modal === "contact"}
                   onClick={() => openModal("contact")}
                 >
                   {t.navContact}
@@ -280,6 +329,9 @@ export default function Layout({ lang, setLang, t }) {
                 <button
                   type="button"
                   className="nav-link-btn"
+                  data-active={activeNav === "complaint"}
+                  aria-haspopup="dialog"
+                  aria-expanded={modal === "complaint"}
                   onClick={() => openModal("complaint")}
                 >
                   {t.navComplaint}
@@ -375,9 +427,12 @@ export default function Layout({ lang, setLang, t }) {
 
             <button
               type="button"
+              disabled={Boolean(websiteThemePreview)}
               className="header-icon-btn header-admin"
               aria-label={t.navAdmin}
               title={t.navAdmin}
+              aria-haspopup="dialog"
+              aria-expanded={adminOpen}
               onClick={() => {
                 setModal(null);
                 setAdminOpen(true);
@@ -408,7 +463,9 @@ export default function Layout({ lang, setLang, t }) {
 
       <Outlet />
 
-      <footer className="site-footer">
+      <footer className="site-footer" data-website-footer-scene={footerScene || undefined}
+        {...footerAppearance(footerScene ? DEFAULT_FOOTER_THEME : settings.footerTheme)}>
+        {footerScene ? <WebsiteFooterAtmosphere key={footerScene} scene={footerScene} /> : <FooterAtmosphere value={settings.footerTheme} />}
         <div className="container footer-grid footer-grid--compact">
           <div className="footer-brand-block">
             <strong className="footer-brand">
@@ -416,19 +473,27 @@ export default function Layout({ lang, setLang, t }) {
             </strong>
             <p className="footer-meta-line">
               <span>{ownersText}</span>
-              <span className="footer-phones">
-                <span>{lang === "ar" ? "الهاتف" : "Mobile No."}:</span>
+            </p>
+            <SocialLinks t={t} />
+          </div>
+          <div className="footer-contact-block">
+              <span className="footer-phones"><span className="footer-wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M12.04 2c-5.46 0-9.91 4.43-9.91 9.9 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.9-4.44 9.9-9.9C21.95 6.44 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.8-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.48-1.38-1.73-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.76-1.85-.2-.48-.4-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.22.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74 1.75.76 2.22.76 2.64.68.4-.08 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.17-.47-.29z"
+                />
+              </svg></span>
+                <span>{lang === "ar" ? "واتساب" : "WhatsApp"}:</span>
                 {whatsappNumbers.map((num, index) => (
                   <span key={num}>
                     {index > 0 && "· "}<bdi dir="ltr">{formatWhatsAppDisplay(num)}</bdi>
                   </span>
                 ))}
               </span>
-              <span className="footer-email">
+              <span className="footer-email"><svg className="footer-mail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
                 {lang === "ar" ? "البريد الإلكتروني" : "Email Id"}:{" "}
                 <a dir="ltr" href={`mailto:${complaintEmail}`}>{complaintEmail}</a>
               </span>
-            </p>
           </div>
           <div className="developer-credit" dir="ltr">
             <span>Designed &amp; Developed by</span>
@@ -493,7 +558,8 @@ export default function Layout({ lang, setLang, t }) {
         </GlassModal>
       ) : null}
 
-      <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} t={t} />
+      {!websiteThemePreview && <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} t={t} />}
     </div>
+    </>
   );
 }

@@ -1,5 +1,11 @@
 export const COPY = {
   en: {
+    searchClear: "Clear search",
+    offerNewYear: "New Year Offer",
+    popularBadge: "Popular",
+    adminPopular: "Popular service",
+    adminPopularHint: "Show a Popular badge on this service card.",
+    adminThemeTitle: "Theme Customization",
     heroBadge: "PREMIUM OTT & DIGITAL SUBSCRIPTIONS",
     heroHeadline: "Your All-in-One Entertainment Destination.",
     heroHeadlineParts: {
@@ -43,7 +49,7 @@ export const COPY = {
     catalogSearchLabel: "Search subscriptions",
     catalogSearchPlaceholder: "Search subscriptions and services…",
     catalogSearchEmpty: "No matching subscriptions. Try another name or service.",
-    catalogEmpty: "No subscriptions yet. Add services in Admin to show them here.",
+    catalogEmpty: "No subscriptions yet. Check back soon.",
     month: "1 Month",
     year: "1 Year",
     startingFrom: "Starting from",
@@ -206,6 +212,12 @@ export const COPY = {
     socialFacebook: "Facebook",
   },
   ar: {
+    searchClear: "مسح البحث",
+    offerNewYear: "عرض رأس السنة",
+    popularBadge: "الأكثر رواجاً",
+    adminPopular: "خدمة رائجة",
+    adminPopularHint: "إظهار شارة الأكثر رواجاً على بطاقة الخدمة.",
+    adminThemeTitle: "تخصيص المظهر",
     heroBadge: "اشتراكات OTT والرقمية المميزة",
     heroHeadline: "وجهتك الشاملة لكل الترفيه.",
     heroHeadlineParts: {
@@ -249,7 +261,7 @@ export const COPY = {
     catalogSearchLabel: "بحث الاشتراكات",
     catalogSearchPlaceholder: "ابحث عن الاشتراكات والخدمات…",
     catalogSearchEmpty: "لا توجد اشتراكات مطابقة. جرّب اسماً أو خدمة أخرى.",
-    catalogEmpty: "لا توجد اشتراكات بعد. تُضاف الخدمات في ملف الكتالوج بالمشروع وتظهر بعد النشر.",
+    catalogEmpty: "لا توجد اشتراكات بعد. يرجى التحقق لاحقاً.",
     month: "شهر واحد",
     year: "سنة واحدة",
     startingFrom: "يبدأ من",

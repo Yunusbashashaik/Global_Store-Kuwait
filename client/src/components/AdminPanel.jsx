@@ -18,6 +18,7 @@ import { compressJpeg } from "../lib/compressJpeg.js";
 import { serviceImagePreviewSrc } from "../lib/serviceImageSrc.js";
 
 import ComplaintManager from "./ComplaintManager.jsx";
+import ThemeCustomization from "./ThemeCustomization.jsx";
 import { normalizeSeasonalSettings } from "@shared/seasonal.js";
 
 const TOKEN_KEY = "globalstores_admin_token";
@@ -38,6 +39,7 @@ const emptyServiceDraft = {
   descriptionEn: "",
   descriptionAr: "",
   prices: { month: "", year: "" },
+  popular: false,
   offerType: "none",
   offerExpiresAt: "",
 };
@@ -108,6 +110,7 @@ function toDraft(service) {
       month: service.prices?.month ?? "",
       year: service.prices?.year ?? "",
     },
+    popular: service.popular === true,
     offerType: service.offerType || "none",
     offerExpiresAt: toDatetimeLocal(service.offerExpiresAt),
   };
@@ -410,6 +413,7 @@ export default function AdminPanel({ open, onClose, t }) {
             month: Number(draft.prices.month),
             year: Number(draft.prices.year),
           },
+          popular: Boolean(draft.popular),
           offerType: draft.offerType || "none",
           offerExpiresAt:
             draft.offerType && draft.offerType !== "none"
@@ -452,6 +456,7 @@ export default function AdminPanel({ open, onClose, t }) {
             month: Number(draft.prices.month),
             year: Number(draft.prices.year),
           },
+          popular: Boolean(draft.popular),
           offerType: draft.offerType || "none",
           offerExpiresAt:
             draft.offerType && draft.offerType !== "none"
@@ -583,6 +588,7 @@ export default function AdminPanel({ open, onClose, t }) {
 
   const selectedService = services.find((s) => s.id === selectedId);
   const screenTitle =
+    view === "themes" ? t.adminThemeTitle :
     view === "seasons" ? t.adminSeasonalTitle :
     view === "complaints" ? t.navComplaint :
     view === "dashboard"
@@ -602,7 +608,7 @@ export default function AdminPanel({ open, onClose, t }) {
                   : t.adminNavLabel;
 
   const backTarget =
-    ["seasons", "complaints", "add", "edit-menu"].includes(view)
+    ["themes", "seasons", "complaints", "add", "edit-menu"].includes(view)
       ? "dashboard"
       : view.startsWith("edit-")
         ? "edit-menu"
@@ -693,13 +699,25 @@ export default function AdminPanel({ open, onClose, t }) {
           </header>
 
           <div className="admin-fs-body">
+            {view === "themes" && cacheRef.current.settings && (
+              <ThemeCustomization settings={cacheRef.current.settings} services={services}
+                lang={document.documentElement.lang === "ar" ? "ar" : "en"} t={t}
+                onSave={async patch => {
+                  const saved = await adminSaveSettings(token, patch);
+                  cacheRef.current.settings = saved;
+                  setSettingsDraft(toSettingsDraft(saved));
+                  setSeasonal(normalizeSeasonalSettings(saved.seasonal));
+                  showToast(t.adminSettingsSaved);
+                  return saved;
+                }} />
+            )}
             {view === "complaints" && <ComplaintManager ar={document.documentElement.lang === "ar"} token={token} onBack={goDashboard} />}
             {view === "seasons" && seasonal && (
               <form onSubmit={saveSeasons} className="admin-editor seasonal-editor">
                 {error && <p className="error-text" role="alert">{error}</p>}
                 {[
-                  ["enabled", t.adminAnimationLabel, { true: t.adminAnimationOn, false: t.adminAnimationOff }],
                   ["season", t.adminSeasonLabel, t.seasonNames],
+                  ["enabled", t.adminAnimationLabel, { true: t.adminAnimationOn, false: t.adminAnimationOff }],
                   ["speed", t.adminSpeedLabel, t.seasonSpeedNames],
                   ["size", t.adminSizeLabel, t.seasonSizeNames],
                   ["density", t.adminDensityLabel, t.seasonDensityNames],
@@ -719,6 +737,7 @@ export default function AdminPanel({ open, onClose, t }) {
                 <p className="admin-lead">{t.adminDashboardLead}</p>
                 <div className="admin-dashboard-actions">
                   <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("seasons")} disabled={!seasonal}>{t.adminSeasonalTitle}</button>
+                  <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("themes")} disabled={!settingsDraft}>{t.adminThemeTitle}</button>
                   {hasComplaints && <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("complaints")}>{t.navComplaint}</button>}
                   <button type="button" className="btn btn-primary admin-dash-card" onClick={openAdd}>
                     {t.adminAddServices}
@@ -799,7 +818,7 @@ export default function AdminPanel({ open, onClose, t }) {
                       onClick={() => onSelectService(service.id)}
                     >
                       <span>
-                        {service.icon} {service.nameEn}
+                        {service.icon} {service.nameEn}{service.popular ? ` · 🔥 ${t.popularBadge}` : ""}
                       </span>
                       <small>
                         {service.offerType && service.offerType !== "none"
@@ -807,7 +826,7 @@ export default function AdminPanel({ open, onClose, t }) {
                             ? t.offerExpiredAdmin
                             : service.offerType === "eid"
                               ? t.offerEid
-                              : t.offerSpecial
+                              : service.offerType === "newYear" ? t.offerNewYear : t.offerSpecial
                           : service.outOfStock
                           ? t.outOfStock
                           : `${service.prices.month} / ${service.prices.year} KD`}
@@ -1176,6 +1195,15 @@ function ServiceForm({
           disabled={disabled}
         />
       </label>
+      <label className="admin-popular-control">
+        <span>🔥 {t.adminPopular}</span>
+        <select value={String(Boolean(draft.popular))} disabled={disabled} onChange={(e) =>
+          setDraft((d) => ({ ...d, popular: e.target.value === "true" }))}>
+          <option value="false">{t.adminAnimationOff}</option>
+          <option value="true">{t.adminAnimationOn}</option>
+        </select>
+        <small className="admin-hint">{t.adminPopularHint}</small>
+      </label>
       <label>
         {t.adminOfferType}
         <select
@@ -1192,6 +1220,7 @@ function ServiceForm({
           <option value="none">{t.adminOfferNone}</option>
           <option value="eid">{t.offerEid}</option>
           <option value="special">{t.offerSpecial}</option>
+          <option value="newYear">🎉 {t.offerNewYear}</option>
         </select>
       </label>
       {draft.offerType && draft.offerType !== "none" ? (

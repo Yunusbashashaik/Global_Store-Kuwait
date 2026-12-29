@@ -1,3 +1,6 @@
+import { isWebsiteTheme, normalizeWebsiteTheme } from "../../../shared/websiteTheme.js";
+import { isButtonHover, normalizeButtonHover } from "../../../shared/buttonHover.js";
+import { isThemeSettings, normalizeThemeSettings } from "../../../shared/themeCustomization.js";
 import { isSeasonalSettings, normalizeSeasonalSettings } from "../../../shared/seasonal.js";
 import { persistAdminState } from "../db/persist.js";
 import { getDb } from "../db/connection.js";
@@ -47,6 +50,10 @@ export function replaceAllSettings(settings = {}) {
 export function getAllSettings() {
   return {
     seasonal: normalizeSeasonalSettings(getSetting("seasonal")),
+    cardTheme: normalizeThemeSettings("cardTheme", getSetting("cardTheme")),
+    footerTheme: normalizeThemeSettings("footerTheme", getSetting("footerTheme")),
+    buttonHover: normalizeButtonHover(getSetting("buttonHover")),
+    websiteTheme: normalizeWebsiteTheme(getSetting("websiteTheme")),
     complaintEmail: getSetting("complaintEmail", DEFAULT_SETTINGS.complaintEmail),
     whatsappNumbers: getSetting(
       "whatsappNumbers",
@@ -61,6 +68,16 @@ export function getAllSettings() {
 }
 
 export function updateSettings(patch = {}, options = {}) {
+  if (patch.websiteTheme !== undefined && !isWebsiteTheme(patch.websiteTheme)) throw new Error("Invalid website theme settings");
+  if (patch.buttonHover !== undefined && !isButtonHover(patch.buttonHover)) throw new Error("Invalid button hover effect");
+  for (const key of ["cardTheme", "footerTheme"]) {
+    if (patch[key] !== undefined && !isThemeSettings(key, patch[key])) throw new Error("Invalid " + key + " settings");
+  }
+  for (const key of ["cardTheme", "footerTheme"]) {
+    if (patch[key] !== undefined) setSetting(key, normalizeThemeSettings(key, patch[key], getSetting(key)));
+  }
+  if (patch.buttonHover !== undefined) setSetting("buttonHover", patch.buttonHover);
+  if (patch.websiteTheme !== undefined) setSetting("websiteTheme", normalizeWebsiteTheme(patch.websiteTheme, getSetting("websiteTheme")));
   if (patch.seasonal !== undefined) {
     if (!isSeasonalSettings(patch.seasonal)) throw new Error("Invalid seasonal settings");
     setSetting("seasonal", normalizeSeasonalSettings(patch.seasonal));

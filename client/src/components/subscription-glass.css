@@ -1,0 +1,133 @@
+/* Kuwait catalog glass theme; scoped to subscription cards and plan dialog. */
+.card.service-card { background: linear-gradient(145deg,color-mix(in srgb,var(--brand) 28%,#11182e),#081020 52%,color-mix(in srgb,var(--brand) 24%,#101226)) !important; border:1px solid color-mix(in srgb,var(--brand) 65%,#aabfff); border-radius:16px; color:#fff; box-shadow:inset 0 0 18px color-mix(in srgb,var(--brand) 22%,transparent),0 4px 14px #0005; }
+.service-card .service-card-name,.service-card .price-tag {color:#fff!important}
+.service-card .service-card-type,.service-card .service-price-label,.service-card .service-price-meta {color:#c4d1e6!important}
+.service-card .service-price-row {border-color:#ffffff20}
+.service-card .service-icon {width:clamp(44px,6vw,76px);height:clamp(44px,6vw,76px);max-width:100%;margin-inline:auto}
+.service-card .btn-view-plans,.subscription-plan-glass .btn-add-cart {border-radius:999px;background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 70%,#fff),color-mix(in srgb,var(--brand) 65%,#10152c))!important;color:white!important;border:1px solid #ffffff80;box-shadow:inset 0 0 10px #ffffff35,0 0 10px color-mix(in srgb,var(--brand) 40%,transparent)}
+.service-card .btn-view-plans:disabled,.subscription-plan-glass button:disabled {opacity:.65;cursor:not-allowed;box-shadow:none}
+.glass-modal.subscription-plan-glass {background:linear-gradient(145deg,#17213c,#080e20 55%,#281637)!important;color:#fff;border:1px solid #778de0;border-radius:22px;width:min(92vw,480px);max-height:88dvh;overflow:auto}
+.subscription-plan-glass .glass-modal-header h2,.subscription-plan-glass .service-card-type {color:#fff!important}
+.subscription-plan-glass .view-plans-desc {background:#ffffff08!important;color:#e5eafa!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.subscription-plan-glass .choose-plan-title {font-size:1.05rem;margin:12px 0 8px;color:#fff}
+.subscription-plan-glass .price-toggle {display:grid;grid-template-columns:1fr;gap:10px}
+.subscription-plan-glass .price-toggle button {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border-radius:14px;border:1px solid #ffffff30;background:#ffffff08;color:#fff}
+.subscription-plan-glass .price-toggle button.active {border:2px solid var(--brand);background:color-mix(in srgb,var(--brand) 23%,#11172b);box-shadow:0 0 12px color-mix(in srgb,var(--brand) 45%,transparent)}
+.subscription-plan-glass .plan-price {color:#fff;font-weight:800}
+
+/* Luminous curved glass, isolated from the legacy card and price-toggle rules. */
+.card.service-card.neon-subscription {position:relative;isolation:isolate;overflow:hidden;--neon:color-mix(in srgb,var(--brand) 70%,#91aaff);background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--neon) 40%,transparent),transparent 48%),radial-gradient(ellipse at 50% 110%,color-mix(in srgb,var(--neon) 60%,transparent),transparent 45%),linear-gradient(155deg,#171c37,#080e20 55%,#10142a)!important;border:1.5px solid var(--neon)!important;border-radius:18px!important;box-shadow:inset 0 0 16px color-mix(in srgb,var(--neon) 40%,transparent),0 0 12px color-mix(in srgb,var(--neon) 24%,transparent)!important}
+.neon-subscription::before {content:"";position:absolute;z-index:-1;pointer-events:none;width:145%;height:48%;top:-12%;left:-20%;border-radius:0 0 65% 45%;transform:rotate(-24deg);background:linear-gradient(0deg,color-mix(in srgb,var(--neon) 55%,transparent),transparent 32%);border-bottom:2px solid color-mix(in srgb,var(--neon) 80%,white);box-shadow:0 8px 18px color-mix(in srgb,var(--neon) 35%,transparent)}
+.neon-subscription .service-icon {width:clamp(48px,7vw,82px)!important;height:clamp(48px,7vw,82px)!important}
+.neon-subscription .neon-price {display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;margin-top:auto!important;padding:10px 0!important;border:0!important}
+.neon-subscription .service-price-start {display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;width:100%!important}
+.neon-subscription .service-price-meta {display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;order:2;font-size:.72rem!important}
+.neon-subscription .price-tag {white-space:nowrap!important;font-size:clamp(.85rem,1.5vw,1.1rem)!important;font-weight:800!important}
+.neon-subscription .service-price-label {white-space:nowrap!important;font-size:.72rem!important}
+.neon-subscription .btn-view-plans {background:linear-gradient(180deg,color-mix(in srgb,var(--neon) 45%,#20234b),color-mix(in srgb,var(--neon) 65%,#12152e))!important;border:1.5px solid color-mix(in srgb,var(--neon) 65%,white)!important;box-shadow:inset 0 0 12px var(--neon),0 0 9px var(--neon)!important;font-weight:700!important}
+.neon-subscription .btn-view-plans:disabled {background:#283044!important;box-shadow:none!important;border-color:#65718b!important}
+.glass-modal.subscription-plan-glass {width:min(94vw,560px)!important;max-width:560px!important;max-height:90dvh!important;border:1.5px solid #a27bfa!important;box-shadow:inset 0 0 30px #7742a644,0 0 24px #6748a655!important;background:radial-gradient(ellipse at top right,#52204b,transparent 55%),linear-gradient(145deg,#171c38,#090e21 65%,#30204c)!important}
+.subscription-plan-glass .view-plans-desc {max-height:190px!important;overflow:auto!important;padding:12px!important;line-height:1.5!important;border:1px solid #ffffff25!important;border-radius:12px!important}
+.subscription-plan-glass .neon-plan-options {display:grid;gap:12px;margin:8px 0 18px}
+.subscription-plan-glass .neon-plan-options button {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px;padding:16px 12px!important;min-height:60px;border:1px solid #646383!important;border-radius:14px!important;background:#15182e!important;color:#fff!important;font:inherit;cursor:pointer;text-align:start}
+.subscription-plan-glass .neon-plan-options button.active {border:2px solid #a894ff!important;background:linear-gradient(110deg,#342566,#49204d)!important;box-shadow:0 0 12px #aa65ff88!important}
+.neon-plan-label {display:flex;align-items:center;gap:10px;font-weight:700;color:#fff!important}
+.neon-plan-label i {width:18px;height:18px;border:2px solid #a3a3c2;border-radius:50%;flex:none}
+.active .neon-plan-label i {border:5px solid #b18aff;background:white;box-shadow:0 0 8px #b18aff}
+.subscription-plan-glass .neon-plan-options .plan-price {color:#fff!important;font-weight:800!important;white-space:nowrap}
+.subscription-plan-glass .btn-add-cart {background:linear-gradient(100deg,#008bea,#6338e7,#d82b9e)!important;min-height:48px;font-weight:800!important;border:1px solid #b2a0ff!important;box-shadow:0 0 14px #8454ec88!important}
+
+/* Explicit foreground reflection layer, above card paint but below content. */
+.card.service-card.neon-subscription { isolation:isolate!important; position:relative!important; overflow:hidden!important; --neon:color-mix(in srgb,var(--brand) 85%,#8dbbff); border:1.5px solid color-mix(in srgb,var(--neon) 75%,white)!important; background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--neon) 35%,#101426),transparent 65%),linear-gradient(155deg,#15192e,#070c18 62%,color-mix(in srgb,var(--neon) 30%,#101426))!important; box-shadow:inset 0 0 12px color-mix(in srgb,var(--neon) 50%,transparent),0 0 8px color-mix(in srgb,var(--neon) 40%,transparent)!important; }
+.card.service-card.neon-subscription::before {content:""!important;display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:0!important;opacity:1!important;transform:none!important;border:0!important;border-radius:inherit!important;box-shadow:none!important;filter:none!important;pointer-events:none!important;background:radial-gradient(ellipse 125% 42% at 4% -4%,transparent 87%,color-mix(in srgb,var(--neon) 55%,transparent) 91%,color-mix(in srgb,var(--neon) 65%,white) 93%,var(--neon) 94%,transparent 99%),radial-gradient(ellipse 125% 43% at 4% -4%,transparent 82%,color-mix(in srgb,var(--neon) 32%,transparent) 90%,transparent 100%)!important;}
+.card.service-card.neon-subscription > :not(.service-oos-badge) {position:relative;z-index:1;}
+.card.service-card.neon-subscription > .service-oos-badge {z-index:3;}
+.card.service-card.neon-subscription .btn-view-plans:not(:disabled) {background:linear-gradient(180deg,color-mix(in srgb,var(--neon) 45%,#11182c),color-mix(in srgb,var(--neon) 75%,#11182c))!important;box-shadow:inset 0 0 8px var(--neon),0 0 8px color-mix(in srgb,var(--neon) 65%,transparent)!important;}
+
+/* Brand-specific animated decorative geometry. Keep content above the artwork. */
+.card.service-card.neon-subscription > svg.card-atmosphere {position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:0!important;pointer-events:none;color:var(--neon);opacity:.62;filter:drop-shadow(0 0 3px currentColor);overflow:hidden;}
+.card.service-card.neon-subscription > :not(.card-atmosphere):not(.service-oos-badge) {z-index:1;}
+.card.service-card.neon-subscription::before {opacity:.35!important;}
+.atmosphere-motion {transform-box:fill-box;transform-origin:center;animation:oman-atmosphere-drift 9s ease-in-out infinite alternate;animation-delay:var(--phase);}
+.atmosphere-film .atmosphere-motion {animation-name:oman-film-drift;}
+.atmosphere-orbit .atmosphere-motion,.atmosphere-network .atmosphere-motion {animation-name:oman-orbit-drift;animation-duration:14s;}
+.atmosphere-bar {transform-box:fill-box;transform-origin:bottom;animation:oman-equalizer 2.4s ease-in-out infinite alternate;}
+.atmosphere-stars .atmosphere-motion {animation-name:oman-stars-drift;}
+@keyframes oman-atmosphere-drift {from{transform:translate(-5px,5px) scale(.96)}to{transform:translate(7px,-7px) scale(1.12)}}
+@keyframes oman-film-drift {from{transform:translateY(-12px)}to{transform:translateY(15px)}}
+@keyframes oman-orbit-drift {from{transform:rotate(-12deg) scale(.95)}to{transform:rotate(18deg) scale(1.08)}}
+@keyframes oman-equalizer {from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+@keyframes oman-stars-drift {from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:translateY(-5px)}}
+.neon-subscription .service-card-name,.neon-subscription .service-card-type,.neon-subscription .neon-price {text-shadow:0 1px 4px #030712,0 0 7px #030712;}
+@media(prefers-reduced-motion:reduce){.card-atmosphere *{animation:none!important}}
+
+/* Option 1: liquid holographic reflections, without changing card geometry. */
+.card.service-card.neon-subscription {--liquid:color-mix(in srgb,var(--brand) 85%,#a5b8ff);background:linear-gradient(145deg,color-mix(in srgb,var(--liquid) 25%,#111426),#080d1c 55%,color-mix(in srgb,var(--liquid) 20%,#101426))!important;border-color:color-mix(in srgb,var(--liquid) 60%,#fff)!important;box-shadow:inset 0 0 15px color-mix(in srgb,var(--liquid) 30%,transparent),0 0 8px color-mix(in srgb,var(--liquid) 24%,transparent)!important;}
+.card.service-card.neon-subscription > svg.card-atmosphere {display:none!important;}
+.card.service-card.neon-subscription::before {inset:-15%!important;width:130%!important;height:130%!important;opacity:.85!important;filter:blur(2px)!important;background:radial-gradient(ellipse 100% 52% at 12% 12%,transparent 57%,color-mix(in srgb,var(--liquid) 25%,transparent) 68%,color-mix(in srgb,var(--liquid) 85%,transparent) 75%,color-mix(in srgb,var(--liquid) 65%,white) 77%,transparent 85%),radial-gradient(ellipse 110% 50% at 94% 90%,transparent 58%,color-mix(in srgb,var(--liquid) 30%,transparent) 66%,color-mix(in srgb,var(--liquid) 75%,transparent) 74%,color-mix(in srgb,var(--liquid) 60%,#c4a5ff) 77%,transparent 85%)!important;animation:oman-liquid-glass 13s ease-in-out infinite alternate;transform:rotate(-12deg)!important;}
+@keyframes oman-liquid-glass {from{translate:-3% -2%;rotate:-8deg}to{translate:3% 2%;rotate:8deg}}
+.card.service-card.neon-subscription:nth-child(3n)::before {animation-delay:-5s;animation-duration:17s;}
+.card.service-card.neon-subscription:nth-child(3n+1)::before {animation-delay:-9s;animation-direction:alternate-reverse;}
+.card.service-card.neon-subscription > :not(.card-atmosphere):not(.service-oos-badge) {z-index:1;}
+.card.service-card.neon-subscription .btn-view-plans:not(:disabled) {border-color:color-mix(in srgb,var(--liquid) 45%,white)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--liquid) 40%,#172039),color-mix(in srgb,var(--liquid) 60%,#101426))!important;}
+.home-main .catalog-header .catalog-search {background:linear-gradient(145deg,#34445d,#111b30 58%,#29354d)!important;border:1px solid #8ca8ce!important;box-shadow:inset 0 1px 9px #b9d7ff33,0 0 12px #338cff26!important;color:#e9f3ff!important;}
+.home-main .catalog-header .catalog-search input {background:transparent!important;color:#f3f7ff!important;}
+.home-main .catalog-header .catalog-search input::placeholder {color:#d2deef!important;opacity:1;}
+.home-main .catalog-header .catalog-search-icon,.home-main .catalog-header .catalog-search-clear {color:#d9edff!important;}
+.home-main .catalog-header .catalog-search:focus-within {outline:2px solid #8acbff;outline-offset:2px;}
+.site-footer {position:relative;isolation:isolate;overflow:hidden;background:#070e1d!important;}
+.site-footer::before,.site-footer::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;}
+.site-footer::before {inset:-30% -15%;background:radial-gradient(ellipse 70% 36% at 20% 100%,transparent 64%,#126dff66 73%,#64baffbb 76%,transparent 82%),radial-gradient(ellipse 65% 38% at 78% 105%,transparent 64%,#7336de77 73%,#bc83ffbb 76%,transparent 82%);animation:oman-footer-rays 12s ease-in-out infinite alternate;}
+.site-footer::after {background:linear-gradient(180deg,#070e1ddd,#070e1d88 70%,#070e1d33);}
+.site-footer .footer-grid {position:relative;z-index:1;}
+.site-footer .footer-brand-block,.site-footer .footer-meta-line,.site-footer .developer-credit {color:#e5edfa!important;text-shadow:0 1px 4px #030711;}
+.site-footer .footer-meta-line a {color:#a9ddff!important;}
+@keyframes oman-footer-rays {from{transform:translateX(-6%) scaleY(.95)}to{transform:translateX(6%) scaleY(1.15)}}
+@media(prefers-reduced-motion:reduce){.card.service-card.neon-subscription::before,.site-footer::before{animation:none!important}}
+
+/* Approved soft-focus glass: broad diffuse pools, no rings or streaks. */
+.card.service-card.neon-subscription {--soft:color-mix(in srgb,var(--brand) 78%,#a4a7ec);background:linear-gradient(155deg,#22263e,#101526 58%,#181d32)!important;border-color:color-mix(in srgb,var(--soft) 48%,#aeb5ca)!important;box-shadow:inset 0 0 13px color-mix(in srgb,var(--soft) 22%,transparent),0 2px 7px #0005!important;}
+.card.service-card.neon-subscription::before {content:""!important;inset:-18%!important;width:136%!important;height:136%!important;z-index:0!important;opacity:.9!important;transform:none!important;translate:none!important;rotate:none!important;border:0!important;box-shadow:none!important;filter:blur(12px)!important;background:radial-gradient(ellipse at 20% 13%,color-mix(in srgb,var(--soft) 72%,transparent) 0%,transparent 39%),radial-gradient(ellipse at 92% 53%,color-mix(in srgb,var(--soft) 65%,transparent) 0%,transparent 34%),radial-gradient(ellipse at 12% 92%,color-mix(in srgb,var(--soft) 78%,transparent) 0%,transparent 38%)!important;animation:oman-soft-drift 18s ease-in-out infinite alternate!important;}
+.card.service-card.neon-subscription::after {content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#080c1820,#080c1840 45%,#080c1820);border-radius:inherit;}
+@keyframes oman-soft-drift {from{transform:translate(-5%,-3%) scale(1)}to{transform:translate(5%,4%) scale(1.12)}}
+.card.service-card.neon-subscription:nth-child(3n)::before {animation-delay:-7s!important;}
+.card.service-card.neon-subscription:nth-child(3n+1)::before {animation-delay:-12s!important;}
+.card.service-card.neon-subscription > :not(.card-atmosphere):not(.service-oos-badge) {z-index:1;}
+.card.service-card.neon-subscription .btn-view-plans:not(:disabled) {background:linear-gradient(180deg,color-mix(in srgb,var(--soft) 48%,#20263b),color-mix(in srgb,var(--brand) 75%,#141a2d))!important;border:1px solid color-mix(in srgb,var(--soft) 50%,white)!important;box-shadow:inset 0 1px 7px #ffffff40,0 0 7px color-mix(in srgb,var(--brand) 55%,transparent)!important;}
+.home-main .catalog-header .catalog-search {border-radius:999px!important;overflow:hidden!important;outline:none!important;background:linear-gradient(115deg,#52617f,#27344f 48%,#514568)!important;border:1px solid #a6b2d1!important;box-shadow:inset 0 1px 9px #d5e0ff44,0 0 10px #8195dd33!important;}
+.home-main .catalog-header .catalog-search input {border:0!important;box-shadow:none!important;outline:none!important;background:transparent!important;border-radius:999px!important;}
+.home-main .catalog-header .catalog-search:focus-within {box-shadow:0 0 0 2px #a9caff,inset 0 1px 9px #d5e0ff44!important;}
+.site-footer::before {z-index:0!important;inset:-35% -15%!important;filter:blur(16px);background:radial-gradient(ellipse at 22% 90%,#8239e899,transparent 38%),radial-gradient(ellipse at 75% 100%,#167bffbb,transparent 42%),radial-gradient(ellipse at 50% 0%,#354bb966,transparent 40%)!important;animation:oman-footer-rays 14s ease-in-out infinite alternate!important;}
+.site-footer::after {z-index:0!important;background:#070e1d38!important;}
+.site-footer .footer-grid.footer-grid--compact {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)!important;align-items:center;gap:20px;position:relative;z-index:1;}
+.site-footer .footer-contact-block {display:flex;flex-direction:column;gap:8px;min-width:0;color:#f0f5ff;text-shadow:0 1px 4px #030711;overflow-wrap:anywhere;}
+.site-footer .footer-contact-block .footer-phones,.site-footer .footer-contact-block .footer-email {display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
+.site-footer .footer-contact-block a {color:#e2efff!important;}
+.site-footer .developer-credit {justify-self:end;text-align:start;}
+@media(max-width:600px){.site-footer .footer-grid.footer-grid--compact {grid-template-columns:1fr!important;gap:14px;text-align:center;}.site-footer .footer-contact-block {align-items:center;}.site-footer .footer-contact-block .footer-phones,.site-footer .footer-contact-block .footer-email {justify-content:center;}.site-footer .developer-credit {justify-self:center;text-align:center;}}
+@media(prefers-reduced-motion:reduce){.card.service-card.neon-subscription::before,.site-footer::before{animation:none!important;}}
+
+/* Approved reference: header controls, contact icons and luminous glass trim. */
+.site-header .header-actions :is(.header-icon-btn,.lang-menu-toggle,.nav-toggle):focus-visible{outline:2px solid #81caff!important;outline-offset:2px;}
+.site-footer .footer-contact-block .footer-email{order:-1;}
+.site-footer .footer-wa-icon,.site-footer .footer-mail-icon{width:1.35em;height:1.35em;flex:none;display:inline-flex;align-items:center;}
+.site-footer .footer-wa-icon{color:#25d366;}
+.site-footer .footer-wa-icon svg{width:100%;height:100%;}
+.site-footer .footer-mail-icon{color:#fff;}
+.site-footer .footer-contact-block{border-inline-start:1px solid #a7c5ff55;padding-inline-start:16px;}
+.site-footer .developer-credit{border-inline-start:1px solid #a7c5ff55;padding-inline-start:16px;}
+.site-footer::before{inset:0 -12% -35%!important;filter:blur(5px)!important;background:radial-gradient(ellipse 65% 55% at 24% 125%,transparent 65%,#a65bffbb 75%,#d6b5ff 77%,transparent 85%),radial-gradient(ellipse 65% 60% at 82% 130%,transparent 65%,#168bffbb 75%,#8acaff 77%,transparent 85%)!important;}
+.home-main .catalog-header .catalog-search{border:1px solid transparent!important;background:linear-gradient(110deg,#10274d,#12152f 55%,#421d58) padding-box,linear-gradient(100deg,#28c8ff,#687cff,#ef87ff) border-box!important;box-shadow:0 0 12px #399dff66,inset 0 0 9px #a7a4ff44!important;}
+.card.service-card.neon-subscription{border-color:color-mix(in srgb,var(--brand) 65%,#e3eaff)!important;}
+.card.service-card.neon-subscription .btn-view-plans:not(:disabled){box-shadow:inset 0 0 8px color-mix(in srgb,var(--brand) 70%,white),0 0 9px color-mix(in srgb,var(--brand) 55%,transparent)!important;}
+@media(max-width:600px){.site-footer .footer-contact-block,.site-footer .developer-credit{border-inline-start:0;padding-inline-start:0;}}
+
+/* Image 1 reference: reversible presentation only; original catalog artwork stays intact. */
+.card.service-card.neon-subscription {background:linear-gradient(150deg,color-mix(in srgb,var(--brand) 28%,#101429),#080c1b 54%,color-mix(in srgb,var(--brand) 24%,#11152a))!important;}
+.card.service-card.neon-subscription::before {background:radial-gradient(ellipse at 5% 10%,color-mix(in srgb,var(--brand) 78%,white) 0%,transparent 33%),radial-gradient(ellipse at 100% 86%,color-mix(in srgb,var(--brand) 80%,white) 0%,transparent 36%),radial-gradient(ellipse at 95% 12%,color-mix(in srgb,var(--brand) 65%,transparent),transparent 30%)!important;filter:blur(16px)!important;opacity:.7!important;}
+.card.service-card.neon-subscription .service-icon-mark {border-radius:18%;overflow:hidden;box-shadow:0 3px 10px #0007,0 0 7px color-mix(in srgb,var(--brand) 40%,transparent);}
+.card.service-card.neon-subscription .service-icon-img {filter:none!important;opacity:1!important;}
+.site-footer::before {inset:-10% -10% -5%!important;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20220%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%3E%3Cstop%20stop-color%3D%22%23a54aff%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%233268ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2328cfff%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22b%22%3E%3CfeGaussianBlur%20stdDeviation%3D%227%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22url(%23a)%22%3E%3Cpath%20d%3D%22M-100%20155%20Q130%2035%20350%20155%20T800%20155%20T1300%20115%22%20stroke-width%3D%2217%22%20filter%3D%22url(%23b)%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M-100%20155%20Q130%2035%20350%20155%20T800%20155%20T1300%20115%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M-100%20195%20Q160%20100%20400%20190%20T900%20145%20T1300%20170%22%20stroke-width%3D%228%22%20filter%3D%22url(%23b)%22%20opacity%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M-100%20195%20Q160%20100%20400%20190%20T900%20145%20T1300%20170%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")!important;background-size:100% 100%!important;background-repeat:no-repeat!important;filter:none!important;animation:oman-reference-wave 11s ease-in-out infinite alternate!important;}
+.site-footer::after {background:linear-gradient(180deg,#070e1dbb,#070e1d33)!important;}
+@keyframes oman-reference-wave {from{transform:translateX(-4%) scaleY(.9)}to{transform:translateX(4%) scaleY(1.12)}}
+@media(prefers-reduced-motion:reduce){.site-footer::before{animation:none!important;}}

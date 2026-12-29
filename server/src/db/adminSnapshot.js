@@ -1,4 +1,8 @@
 import fs from "fs";
+import { normalizeThemeSettings } from "../../../shared/themeCustomization.js";
+import { normalizeWebsiteTheme } from "../../../shared/websiteTheme.js";
+import { normalizeButtonHover } from "../../../shared/buttonHover.js";
+import { normalizeSeasonalSettings } from "../../../shared/seasonal.js";
 import path from "path";
 import { DEFAULT_SERVICES } from "../config/defaultServices.js";
 import { DEFAULT_SETTINGS } from "../config/defaults.js";
@@ -29,6 +33,11 @@ function settingsSignature(settings) {
     ownersEn: value.ownersEn,
     ownersAr: value.ownersAr,
     socialLinks: value.socialLinks,
+    seasonal: normalizeSeasonalSettings(value.seasonal),
+    cardTheme: normalizeThemeSettings("cardTheme", value.cardTheme),
+    footerTheme: normalizeThemeSettings("footerTheme", value.footerTheme),
+    websiteTheme: normalizeWebsiteTheme(value.websiteTheme),
+    buttonHover: normalizeButtonHover(value.buttonHover),
   });
 }
 
@@ -55,6 +64,7 @@ function serviceSignature(service) {
     String(service.nameAr || ""),
     String(service.descriptionEn || ""),
     String(service.descriptionAr || ""),
+    service.popular ? 1 : 0,
     String(service.offerType || "none"),
     String(service.offerExpiresAt || ""),
     String(service.imageUrl || ""),

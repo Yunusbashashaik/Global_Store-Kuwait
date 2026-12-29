@@ -1,0 +1,49 @@
+name: MySQL persistence checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'shared/**'
+      - 'package-lock.json'
+      - '.github/workflows/mysql-checks.yml'
+permissions:
+  contents: read
+jobs:
+  mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test-root-only
+          MYSQL_DATABASE: globalstorekw_test
+          MYSQL_USER: store_test
+          MYSQL_PASSWORD: test-database-only
+        ports: ['3306/tcp']
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -ptest-root-only"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Test persistence against the disposable MySQL container
+        run: |
+          export DB_SERVER_PUBLIC_KEY="$(docker exec ${{ job.services.mysql.id }} cat /var/lib/mysql/public_key.pem)"
+          test -n "$DB_SERVER_PUBLIC_KEY"
+          node --test server/test/mysql.test.js
+        env:
+          TEST_MYSQL: '1'
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_NAME: globalstorekw_test
+          DB_USER: store_test
+          DB_PASSWORD: test-database-only
+      - run: npm test

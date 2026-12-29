@@ -7,7 +7,8 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { createPool, createSchema, transaction, listServices, serviceFromRow, getService, saveService, getSettings, putSettings, validateService, validateSettings } from './store.js';
+import { normalizeWebsiteTheme } from '../../../shared/websiteTheme.js';
+import { createPool, createSchema, ensurePopularColumn, transaction, listServices, serviceFromRow, getService, saveService, getSettings, putSettings, validateService, validateSettings } from './store.js';
 import { verifyPassword, hashPassword } from './auth.js';
 import { isExpiredOffer } from '../../../shared/offers.js';
 import { translateEnglishToArabic } from '../services/translate.js';
@@ -105,7 +106,7 @@ export async function createApp(pool, dataDir, restorePreview = false) {
   // Public catalog metadata only: fetch uploaded images separately through the existing image endpoint.
   const cache = restorePreview ? null : displayCache(dataDir, process.env.DB_NAME || 'local');
   const publicServices = async () => {
-    const [rows] = await pool.query('SELECT id, icon, accent, type_en, type_ar, name_en, name_ar, description_en, description_ar, image_url, sort_order, price_month, price_year, out_of_stock, offer_type, offer_expires_at, image_blob IS NOT NULL AS has_blob FROM services ORDER BY sort_order, name_en');
+    const [rows] = await pool.query('SELECT id, icon, accent, type_en, type_ar, name_en, name_ar, description_en, description_ar, image_url, sort_order, price_month, price_year, out_of_stock, popular, offer_type, offer_expires_at, image_blob IS NOT NULL AS has_blob FROM services ORDER BY sort_order, name_en');
     const services = rows.map(row => ({
       ...serviceFromRow(row),
       hasCustomImage: Boolean(row.image_url || row.has_blob),
@@ -236,6 +237,9 @@ export async function createApp(pool, dataDir, restorePreview = false) {
         .replace(/<link rel="preload" as="image"[^>]*>/g, '');
       return res.set('Cache-Control', 'no-store').type('html').send(html);
     }
+    let theme = null;
+    try { theme = normalizeWebsiteTheme((await getSettings(pool)).websiteTheme); } catch { /* last known settings remain in the browser */ }
+    if ((theme && theme.theme !== 'original') || req.query.websiteThemePreview) html = html.replace(/<link rel="preload" as="image"[^>]*>/g, '');
     let catalog = null;
     try { catalog = await publicServices(); }
     catch (error) {
@@ -246,7 +250,8 @@ export async function createApp(pool, dataDir, restorePreview = false) {
       }
     }
     const json = JSON.stringify(catalog).replace(/</g, '\\u003c');
-    const bootstrap = '<script type="application/json" id="initial-public-catalog">' + json + '</script>';
+    const themeBootstrap = theme ? '<script type="application/json" id="initial-website-theme">' + JSON.stringify(theme).replace(/</g, '\\u003c') + '</script>' : '';
+    const bootstrap = themeBootstrap + '<script type="application/json" id="initial-public-catalog">' + json + '</script>';
     res.set('Cache-Control', 'no-store').type('html').send(html.replace('<head>', () => '<head>' + bootstrap));
   });
   app.get(['/', '/index.html'], sendPage);
@@ -302,7 +307,7 @@ export async function startServer() {
     /^db_[a-zA-Z0-9_-]+$/.test(process.env.DB_NAME) &&
     await fs.readFile(path.join(dir, '.kuwait-mysql'), 'utf8').then(v => v === 'enabled', () => false);
   const native = createPool(process.env, Boolean(resumed));
-  const pool = resumed ? managedSession(native) : native;
+  const pool = resumed ? managedSession(native, ensurePopularColumn) : native;
   try {
     const app = await createApp(pool, dir, restorePreview);
     if (resumed) {

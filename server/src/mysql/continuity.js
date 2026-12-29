@@ -5,7 +5,8 @@ import { isExpiredOffer } from '../../../shared/offers.js';
 
 // Only for a previously initialized Kuwait database. Check each new physical
 // session before allowing queries. A failed checkout never replays an operation.
-export function managedSession(pool) {
+export function managedSession(pool, prepareSchema) {
+  let schemaReady = false;
   const verified = new WeakSet();
   let busy = false;
   let retryAt = 0;
@@ -18,6 +19,7 @@ export function managedSession(pool) {
       if (!verified.has(identity)) {
         const [rows] = await db.execute('SELECT value FROM settings WHERE `key`=?', ['kuwaitMigrated']);
         if (rows[0]?.value !== 'true') throw Object.assign(new Error('Kuwait migration marker missing'), { code: 'KUWAIT_TARGET_INVALID' });
+        if (!schemaReady && prepareSchema) { await prepareSchema(db); schemaReady = true; }
         verified.add(identity);
       }
       return db;

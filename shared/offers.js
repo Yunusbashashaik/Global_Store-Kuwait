@@ -2,9 +2,10 @@ export const OFFER_TYPES = {
   NONE: "none",
   EID: "eid",
   SPECIAL: "special",
+  NEW_YEAR: "newYear",
 };
 
-export const OFFER_TYPE_VALUES = [OFFER_TYPES.NONE, OFFER_TYPES.EID, OFFER_TYPES.SPECIAL];
+export const OFFER_TYPE_VALUES = [OFFER_TYPES.NONE, OFFER_TYPES.EID, OFFER_TYPES.SPECIAL, OFFER_TYPES.NEW_YEAR];
 
 export function normalizeOfferType(value) {
   const type = String(value || OFFER_TYPES.NONE)
@@ -12,6 +13,7 @@ export function normalizeOfferType(value) {
     .toLowerCase();
   if (type === "eid" || type === "eid offer") return OFFER_TYPES.EID;
   if (type === "special" || type === "special offer") return OFFER_TYPES.SPECIAL;
+  if (["newyear", "new year", "new year offer", "new-year", "new-year offer"].includes(type)) return OFFER_TYPES.NEW_YEAR;
   return OFFER_TYPES.NONE;
 }
 
@@ -24,7 +26,7 @@ export function parseOfferExpiry(value) {
 
 export function hasOffer(service) {
   const type = normalizeOfferType(service?.offerType);
-  return type === OFFER_TYPES.EID || type === OFFER_TYPES.SPECIAL;
+  return [OFFER_TYPES.EID, OFFER_TYPES.SPECIAL, OFFER_TYPES.NEW_YEAR].includes(type);
 }
 
 export function offerExpiryMs(service) {

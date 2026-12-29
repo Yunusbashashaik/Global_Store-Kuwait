@@ -264,7 +264,8 @@ describe("services + admin API", () => {
     const listed = await request(app).get("/api/services");
     const item = listed.body.services.find((s) => s.id === FIXTURE_ID);
     assert.equal(item.imageUrl, `/api/services/${FIXTURE_ID}/image`);
-    assert.ok(item.imageData && item.imageData.length > 20);
+    assert.equal(item.imageSrc, `/api/services/${FIXTURE_ID}/image`);
+    assert.equal(item.imageData, undefined);
 
     const file = await request(app).get(`/api/services/${FIXTURE_ID}/image`);
     assert.equal(file.status, 200);

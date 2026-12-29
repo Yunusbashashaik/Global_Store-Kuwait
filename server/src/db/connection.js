@@ -53,6 +53,7 @@ const SCHEMA_SQL = `
       image_url TEXT,
       image_data TEXT,
       out_of_stock INTEGER NOT NULL DEFAULT 0,
+      popular INTEGER NOT NULL DEFAULT 0,
       offer_type TEXT NOT NULL DEFAULT 'none',
       offer_expires_at TEXT,
       sort_order INTEGER NOT NULL DEFAULT 0,
@@ -423,6 +424,7 @@ function migrateSqlite(sqlite) {
   if (!names.includes("image_data")) {
     sqlite.exec("ALTER TABLE services ADD COLUMN image_data TEXT");
   }
+  if (!names.includes("popular")) sqlite.exec("ALTER TABLE services ADD COLUMN popular INTEGER NOT NULL DEFAULT 0");
   if (!names.includes("offer_type")) {
     sqlite.exec("ALTER TABLE services ADD COLUMN offer_type TEXT NOT NULL DEFAULT 'none'");
   }

@@ -12,7 +12,7 @@ import { filterPublicServices } from "@shared/offers.js";
 
 export default function HomePage({ lang, t }) {
   const [services, setServices] = useState(
-    () => cachedPublicServices(),
+    () => { const cached = cachedPublicServices(); return cached?.length ? cached : null; },
   );
   const [loadError, setLoadError] = useState(() =>
     document.querySelector('meta[name="catalog-stale"]') ? t.servicesLoadFallback : "",
@@ -103,7 +103,7 @@ export default function HomePage({ lang, t }) {
   };
 
   const scrollToServices = () => {
-    document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("services")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 
   return (
@@ -116,18 +116,18 @@ export default function HomePage({ lang, t }) {
         <div className="container hero">
           <div className="hero-layout">
             <div className="hero-copy">
-              <p className="hero-badge" data-reveal="fade">
+              <p className="hero-badge">
                 <span aria-hidden="true">★</span> {t.heroBadge}
               </p>
-              <h1 data-reveal="up" style={{ "--reveal-delay": "80ms" }}>
+              <h1>
                 {headline.before}
                 {headline.highlight ? (
                   <span className="hero-highlight">{headline.highlight}</span>
                 ) : null}
                 {headline.after}
               </h1>
-              <p className="hero-tagline" data-reveal="up" style={{ "--reveal-delay": "160ms" }}>{t.tagline}</p>
-              <div className="hero-actions" data-reveal="up" style={{ "--reveal-delay": "240ms" }}>
+              <p className="hero-tagline">{t.tagline}</p>
+              <div className="hero-actions">
                 <button type="button" className="btn btn-primary" onClick={scrollToServices}>
                   <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
                     <path
@@ -153,11 +153,10 @@ export default function HomePage({ lang, t }) {
                 </button>
               </div>
               <ul className="hero-trust">
-                {t.heroTrust.map((item, index) => (
+                {t.heroTrust.map((item) => (
                   <li
                     key={item.title}
-                    data-reveal="up"
-                    style={{ "--reveal-delay": `${320 + index * 90}ms` }}
+
                   >
                     <span className="hero-trust-icon" aria-hidden="true">
                       <UiIcon name={item.icon} />
@@ -174,14 +173,13 @@ export default function HomePage({ lang, t }) {
         </div>
       </section>
 
-      <section className="trust-bar-wrap" data-reveal="up">
+      <section className="trust-bar-wrap">
         <div className="trust-bar container" aria-label={t.trustBarLabel}>
-          {t.trustBarDetailed.map((item, index) => (
+          {t.trustBarDetailed.map((item) => (
             <div
               key={item.title}
               className="trust-bar-item"
-              data-reveal="up"
-              style={{ "--reveal-delay": `${index * 80}ms` }}
+
             >
               <span className="trust-icon" aria-hidden="true">
                 <UiIcon name={item.icon} />
@@ -197,7 +195,7 @@ export default function HomePage({ lang, t }) {
 
       <section className="catalog-band" id="services">
         <div className="container catalog">
-          <div className="catalog-header" data-reveal="up">
+          <div className="catalog-header">
             <h2>
               <span className="catalog-bar" aria-hidden="true" />
               {t.catalogTitle}
@@ -208,6 +206,7 @@ export default function HomePage({ lang, t }) {
               onQueryChange={setQuery}
               placeholder={t.catalogSearchPlaceholder}
               label={t.catalogSearchLabel}
+              clearLabel={t.searchClear}
             />
           </div>
           <div className="catalog-filters" role="group" aria-label={lang === "ar" ? "فئة الخدمة" : "Service category"}>
@@ -227,7 +226,7 @@ export default function HomePage({ lang, t }) {
                 : loadError}
             </p>
           ) : null}
-          {services === null ? null : visibleServices.length ? (
+          {services === null || (loadError && !services.length) ? null : visibleServices.length ? (
             <ServicesSection
               services={visibleServices}
               lang={lang}
@@ -236,7 +235,8 @@ export default function HomePage({ lang, t }) {
             />
           ) : (
             <p className="catalog-empty" role="status">
-              {query.trim() || category !== "all" ? t.catalogSearchEmpty : t.catalogEmpty}
+              {query.trim() ? t.catalogSearchEmpty : category !== "all"
+                ? (lang === "ar" ? "لا توجد اشتراكات في هذه الفئة." : "No subscriptions in this category.") : t.catalogEmpty}
               {(query.trim() || category !== "all") && (
                 <button type="button" onClick={() => { setCategory("all"); setQuery(""); }}>
                   {lang === "ar" ? "عرض الكل" : "Show all"}
@@ -248,13 +248,12 @@ export default function HomePage({ lang, t }) {
       </section>
 
       <section className="feature-bars container" aria-label={t.featureBarsLabel}>
-        <div className="feature-bar feature-bar--dark" data-reveal="up">
-          {t.featureBarDark.map((item, index) => (
+        <div className="feature-bar feature-bar--dark">
+          {t.featureBarDark.map((item) => (
             <div
               key={item.title}
               className="feature-bar-item"
-              data-reveal="up"
-              style={{ "--reveal-delay": `${index * 80}ms` }}
+
             >
               <span className="feature-bar-icon" aria-hidden="true">
                 <UiIcon name={item.icon} />
@@ -266,13 +265,12 @@ export default function HomePage({ lang, t }) {
             </div>
           ))}
         </div>
-        <div className="feature-bar feature-bar--support" data-reveal="up">
-          {t.featureBarSupport.map((item, index) => (
+        <div className="feature-bar feature-bar--support">
+          {t.featureBarSupport.map((item) => (
             <div
               key={item.title}
               className="feature-bar-item"
-              data-reveal="up"
-              style={{ "--reveal-delay": `${index * 80}ms` }}
+
             >
               <span className="feature-bar-icon" aria-hidden="true">
                 <UiIcon name={item.icon} />
