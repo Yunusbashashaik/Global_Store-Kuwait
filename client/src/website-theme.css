@@ -520,5 +520,5 @@ body.rtl .home-main .hero-copy .hero-trust li {--trust-mask-dir:to left;}
   .home-shell .home-main .hero-banner > .hero {padding-top:calc(var(--site-header-height) + .7rem);}
 }
 @media(min-width:1101px) {
-  .home-main .hero-copy .hero-tagline {max-width:37ch;}
+  .home-main .hero-copy .hero-tagline {max-width:min(37ch,90%);}
 }
