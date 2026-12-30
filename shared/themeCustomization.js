@@ -31,7 +31,7 @@ export const CARD_BORDER_GLOW_STYLES = Object.freeze([
   { id: "sparkle", en: "Sparkle Trace", ar: "أثر لامع" },
   { id: "prism", en: "Prismatic Edge", ar: "حافة منشورية" },
 ]);
-export const CARD_GLOW_FIELDS = Object.freeze(["glow","glowStrength","glowStyle","glowColorMode","glowColor","glowSpeed"]);
+export const CARD_GLOW_FIELDS = Object.freeze(["glow","glowStrength","glowStyle","glowColorMode","glowColor","glowColor2","glowColor3","glowSpeed"]);
 export const CARD_ADVANCED_DEFAULTS = Object.freeze({
   cardRadius:0, cardBorderWidth:0, cardPadding:0, cardGapX:0, cardGapY:0, cardShadowStrength:0,
   imageSize:0, imageRadius:0, imageFit:"theme", imageBackgroundOpacity:0,
@@ -52,7 +52,7 @@ export const isCardMaterialField = key => !["layout","sizeMode","width","height"
 export const DEFAULT_CARD_THEME = Object.freeze({
   theme: "original", animation: true, speed: "normal", intensity: 70,
   brightness: 75, blur: 16, glow: true, glowStrength: 65,
-  glowStyle: "orbit", glowColorMode: "theme", glowColor: "#71bfff", glowSpeed: "normal", color: "brand",
+  glowStyle: "orbit", glowColorMode: "theme", glowColor: "#71bfff", glowColor2: "#e2ba77", glowColor3: "#65ecd1", glowSpeed: "normal", color: "brand",
   colorValue: "#367fff", transparency: 25, hover: true, button: "gradient",
   layout: "vertical", sizeMode: "auto", width: 240, height: 280,
   ...CARD_ADVANCED_DEFAULTS,
@@ -74,7 +74,7 @@ const validators = {
     theme: choice(...CARD_THEMES.map(t=>t.id)), animation: bool, speed, intensity: percent,
     brightness: percent, blur: integer(0,30), glow: bool, glowStrength: percent,
     glowStyle: choice(...CARD_BORDER_GLOW_STYLES.map(item=>item.id)),
-    glowColorMode: choice("theme","custom"), glowColor: hex, glowSpeed: speed,
+    glowColorMode: choice("theme","custom"), glowColor: hex, glowColor2: hex, glowColor3: hex, glowSpeed: speed,
     color: choice("brand","theme"), colorValue: hex, transparency: percent, hover: bool,
     button: choice("glass","gradient","solid"), layout: choice("vertical","horizontal"),
     sizeMode: choice("auto","custom"), width: integer(160,560), height: integer(180,560),

@@ -30,14 +30,17 @@ test('eight independent themes preserve original default and validate all values
 test('nine rounded border glow styles and legacy defaults validate independently', () => {
   assert.equal(CARD_BORDER_GLOW_STYLES.length,9);
   for (const item of CARD_BORDER_GLOW_STYLES) {
-    const cardTheme={glowStyle:item.id,glow:true,glowStrength:72,glowColorMode:"custom",glowColor:"#ffcc80",glowSpeed:"fast"};
+    const cardTheme={glowStyle:item.id,glow:true,glowStrength:72,glowColorMode:"custom",glowColor:"#ffcc80",glowColor2:"#de7be2",glowColor3:"#34ccee",glowSpeed:"fast"};
     assert.ok(isThemeSettings("cardTheme",cardTheme));
     assert.equal(validateSettings({cardTheme}).cardTheme.glowStyle,item.id);
     assert.equal(normalizeThemeSettings("cardTheme",cardTheme).glowColor,"#ffcc80");
+    assert.equal(normalizeThemeSettings("cardTheme",cardTheme).glowColor2,"#de7be2");
+    assert.equal(normalizeThemeSettings("cardTheme",cardTheme).glowColor3,"#34ccee");
   }
-  const legacy=normalizeThemeSettings("cardTheme",{glow:false,transparency:62,width:300});
+  const legacy=normalizeThemeSettings("cardTheme",{glow:false,glowColorMode:"custom",glowColor:"#123456",transparency:62,width:300});
   assert.equal(legacy.glow,false);assert.equal(legacy.glowStyle,"orbit");assert.equal(legacy.transparency,62);assert.equal(legacy.width,300);
-  for (const cardTheme of [{glowStyle:"arbitrary"},{glowColor:"url(x)"},{glowSpeed:"turbo"},{glowColorMode:"brand"},{glowStrength:101}]) assert.throws(()=>validateSettings({cardTheme}),/Invalid cardTheme/);
+  assert.equal(legacy.glowColor,"#123456");assert.equal(legacy.glowColor2,DEFAULT_CARD_THEME.glowColor2);assert.equal(legacy.glowColor3,DEFAULT_CARD_THEME.glowColor3);
+  for (const cardTheme of [{glowStyle:"arbitrary"},{glowColor:"url(x)"},{glowColor2:"url(x)"},{glowColor3:"#123"},{glowSpeed:"turbo"},{glowColorMode:"brand"},{glowStrength:101}]) assert.throws(()=>validateSettings({cardTheme}),/Invalid cardTheme/);
   for (const key of CARD_GLOW_FIELDS) assert.equal(isCardMaterialField(key),false);
 });
 test('advanced card controls honor theme sentinels and reject invalid values', () => {

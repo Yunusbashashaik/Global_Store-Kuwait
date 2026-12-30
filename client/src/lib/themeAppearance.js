@@ -59,10 +59,12 @@ export function cardAppearance(value) {
       "--theme-card-blur": theme.blur + "px",
       "--theme-card-glow": theme.glowStrength / 100,
       "--card-glow-color": theme.glowColor,
+      "--card-glow-color-2": theme.glowColor2,
+      "--card-glow-color-3": theme.glowColor3,
       "--card-glow-duration": { slow: "12s", normal: "7s", fast: "3.6s" }[theme.glowSpeed],
       "--theme-card-glow-radius": 3 + theme.glowStrength * 0.22 + "px",
       "--theme-card-transparency": (100-theme.transparency) / 500,
-      // A higher glass transparency means less material covering the wallpaper.
+      // A higher glass transparency means less material covering the abstract backdrop.
       "--theme-card-material": Math.max(12, Math.round(60 - theme.transparency * .68)) + "%",
       "--theme-card-sheen-strength": Math.round(6 + theme.brightness * .12) + "%",
       ...advancedCardStyle(theme),

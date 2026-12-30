@@ -1,21 +1,19 @@
-/* One card renderer for the storefront and the real Admin live-card preview.
-   A translucent material sits over the current country wallpaper; only the
-   backdrop is blurred. Brand art, labels, badges and text stay sharp. */
+/* The catalog and admin samples share a smooth, opaque abstract backdrop.
+   No wallpaper, logos or photos appear behind the frosted cards; hero art is unchanged. */
 html:not([data-website-theme]) body :is(.home-main .catalog-band,.theme-preview-grid),
 html[data-website-theme] body :is(.home-main .catalog-band,.theme-preview-grid){
-  --catalog-scrim:color-mix(in srgb,var(--t-bg,#07101d) 52%,transparent);
-  --catalog-scrim-deep:color-mix(in srgb,var(--t-bg,#07101d) 67%,transparent);
-  background:linear-gradient(120deg,var(--catalog-scrim-deep),var(--catalog-scrim)),var(--wallpaper-image) center top / 100% auto repeat-y,var(--t-bg,#07101d)!important;
-}
-html[data-website-theme="clay"] body :is(.home-main .catalog-band,.theme-preview-grid),
-html[data-website-theme="editorial"] body :is(.home-main .catalog-band,.theme-preview-grid){
-  --catalog-scrim:color-mix(in srgb,var(--t-bg) 72%,transparent);
-  --catalog-scrim-deep:color-mix(in srgb,var(--t-bg) 86%,transparent);
+  --catalog-base:var(--t-bg,#07101d);
+  --catalog-primary:var(--t-a,#71bfff);
+  --catalog-secondary:var(--t-b,#e2ba77);
+  background:
+    radial-gradient(ellipse 68% 420px at 15% 0%,color-mix(in srgb,var(--catalog-primary) 18%,transparent),transparent 100%),
+    radial-gradient(ellipse 72% 520px at 95% 330px,color-mix(in srgb,var(--catalog-secondary) 15%,transparent),transparent 100%),
+    linear-gradient(145deg,var(--catalog-base),color-mix(in srgb,var(--catalog-base) 91%,var(--catalog-primary)))!important;
+  background-repeat:no-repeat!important;background-size:100% 100%!important;background-attachment:scroll!important;
 }
 html body .theme-preview-grid.theme-preview-grid{
   padding:.75rem;border:1px solid color-mix(in srgb,var(--t-border,#92caff) 35%,transparent);
   border-radius:20px;align-items:stretch;
-  background-size:auto,auto 360px,auto!important;
 }
 html body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription[data-card-render]{
   --frost-limit:20px;
@@ -132,8 +130,6 @@ html body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscripti
 .theme-preview-grid .card.service-card.neon-subscription{padding:1rem .85rem;gap:.4rem;}
 /* Bounded mobile blur, no fixed background or expensive animated backdrop. */
 @media(max-width:780px){
-  html:not([data-website-theme]) body :is(.home-main .catalog-band,.theme-preview-grid),
-  html[data-website-theme] body :is(.home-main .catalog-band,.theme-preview-grid){background-size:auto,auto 540px,auto!important;}
   html body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription[data-card-render]{--frost-limit:10px;}
 }
 @media(prefers-reduced-motion:reduce){
@@ -150,11 +146,29 @@ html body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscripti
 html body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription[data-card-glow="true"]{
   --edge-glow:var(--frost-a);
   --edge-glow-alt:var(--frost-b);
+  --edge-glow-third:var(--glow-third-theme,#65ecd1);
   box-shadow:inset 0 1px 1px #ffffff45,0 3px var(--theme-card-glow-radius) color-mix(in srgb,var(--edge-glow) calc(var(--theme-card-glow) * 34%),transparent),var(--card-base-shadow)!important;
 }
+/* Each preset has a contrasting third accent, including independent card themes. */
+html[data-website-theme="liquid"] {--glow-third-theme:#68f3ba;}
+html[data-website-theme="aurora"] {--glow-third-theme:#f7c476;}
+html[data-website-theme="prism"] {--glow-third-theme:#ffcf77;}
+html[data-website-theme="clay"] {--glow-third-theme:#3fa6a5;}
+html[data-website-theme="cosmic"] {--glow-third-theme:#74dcff;}
+html[data-website-theme="editorial"] {--glow-third-theme:#428987;}
+html[data-website-theme="jade"] {--glow-third-theme:#c3a3ff;}
+[data-card-render="independent"][data-card-theme="original"]{--glow-third-theme:#65ecd1;}
+[data-card-render="independent"][data-card-theme="gold"]{--glow-third-theme:#7ddfd4;}
+[data-card-render="independent"][data-card-theme="obsidian"]{--glow-third-theme:#b9a4f8;}
+[data-card-render="independent"][data-card-theme="aurora"]{--glow-third-theme:#f6c879;}
+[data-card-render="independent"][data-card-theme="liquid"]{--glow-third-theme:#80f4c2;}
+[data-card-render="independent"][data-card-theme="emerald"]{--glow-third-theme:#f9cb7d;}
+[data-card-render="independent"][data-card-theme="platinum"]{--glow-third-theme:#7de1e8;}
+[data-card-render="independent"][data-card-theme="neon"]{--glow-third-theme:#f4ee78;}
 html body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription[data-card-glow-color-mode="custom"]{
   --edge-glow:var(--card-glow-color);
-  --edge-glow-alt:color-mix(in srgb,var(--card-glow-color) 62%,white);
+  --edge-glow-alt:var(--card-glow-color-2);
+  --edge-glow-third:var(--card-glow-color-3);
 }
 html body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription[data-card-glow="false"]{
   box-shadow:inset 0 1px 0 #ffffff25,var(--card-base-shadow)!important;
@@ -170,11 +184,17 @@ html body .card.service-card.neon-subscription .card-border-glow{
   stroke-dasharray:12 88;stroke-dashoffset:0;vector-effect:non-scaling-stroke;
   filter:drop-shadow(0 0 3px var(--edge-glow));animation:card-edge-orbit var(--card-glow-duration) linear infinite;
 }
-.card-border-glow .card-border-glow-tail{display:none;stroke:var(--edge-glow-alt);filter:none}
+.card-border-glow .card-glow-stop-1{stop-color:var(--edge-glow)}
+.card-border-glow .card-glow-stop-2{stop-color:var(--edge-glow-alt)}
+.card-border-glow .card-glow-stop-3{stop-color:var(--edge-glow-third)}
+/* Every style has a continuous three-colour frame; animated styles add
+   their distinctive travelling highlights on the same rounded path. */
+.card-border-glow .card-border-glow-base{stroke-dasharray:none;animation:none;stroke-width:1.8px;opacity:.9;filter:drop-shadow(0 0 2px var(--edge-glow-alt))}
+.card-border-glow .card-border-glow-tail{display:none;filter:none}
 [data-card-glow-style="soft-halo"] .card-border-glow-main{stroke-dasharray:none;animation:none;opacity:.64}
 [data-card-glow-style="twin-orbit"] .card-border-glow-main{stroke-dasharray:9 41}
 [data-card-glow-style="comet"] .card-border-glow-main{stroke-dasharray:5 95;stroke-width:2.8px}
-[data-card-glow-style="comet"] .card-border-glow-tail{display:block;stroke:var(--edge-glow);stroke-dasharray:20 80;stroke-width:1.7px;opacity:.28}
+[data-card-glow-style="comet"] .card-border-glow-tail{display:block;stroke-dasharray:20 80;stroke-width:1.7px;opacity:.28}
 [data-card-glow-style="pulse"] .card-border-glow-main{stroke-dasharray:none;animation:card-edge-pulse var(--card-glow-duration) ease-in-out infinite}
 [data-card-glow-style="neon-flow"] .card-border-glow-main{stroke-dasharray:23 21 3 53;stroke-width:2.65px}
 [data-card-glow-style="aurora"] .card-border-glow-main{stroke-dasharray:30 70;opacity:.9}
@@ -190,6 +210,7 @@ body .home-main .card.service-card[data-card-offscreen="true"] .card-border-glow
 body:has(.admin-fs) .home-main .card-border-glow rect{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){
   .card-border-glow rect{animation:none!important;stroke-dasharray:none!important;opacity:.7}
+  .card-border-glow .card-border-glow-base{opacity:.9;}
 }
 .theme-quick-glow{margin-top:.8rem}
 .theme-quick-glow .theme-toggle{justify-content:flex-start}

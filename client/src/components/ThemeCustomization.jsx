@@ -41,7 +41,9 @@ const cardFields = [
   ["glowStrength","Glow intensity","شدة التوهج","range",0,100,"%"],
   ["glowStyle","Border glow style","نمط توهج الحافة","select",opts(CARD_BORDER_GLOW_STYLES)],
   ["glowColorMode","Glow colour mode","لون التوهج","select",[["theme","Theme","لون التصميم"],["custom","Custom","مخصص"]]],
-  ["glowColor","Custom glow colour","لون التوهج المخصص","color"],
+  ["glowColor","Custom glow colour 1","لون التوهج المخصص ١","color"],
+  ["glowColor2","Custom glow colour 2","لون التوهج المخصص ٢","color"],
+  ["glowColor3","Custom glow colour 3","لون التوهج المخصص ٣","color"],
   ["glowSpeed","Glow speed","سرعة التوهج","select",speeds],
   ["color","Colour mode","نمط اللون","select",modes],
   ["colorValue","Custom theme colour","لون مخصص","color"],
@@ -81,7 +83,7 @@ cardFields.push(
 const CARD_GROUPS=[
   ["shape","Card layout & shape","تخطيط البطاقة وشكلها","grid",["layout","sizeMode","width","height","cardRadius","cardBorderWidth","cardPadding","cardGapX","cardGapY","cardShadowStrength"]],
   ["material","Glass background & animation","الخلفية الزجاجية والحركة","palette",["theme","animation","speed","intensity","brightness","blur","color","colorValue","transparency","hover"]],
-  ["glow","Rounded border glow","توهج الحافة المستديرة","bolt",["glow","glowStrength","glowStyle","glowColorMode","glowColor","glowSpeed"]],
+  ["glow","Rounded border glow","توهج الحافة المستديرة","bolt",["glow","glowStrength","glowStyle","glowColorMode","glowColor","glowColor2","glowColor3","glowSpeed"]],
   ["artwork","Service artwork","صور الخدمات","clip",["imageSize","imageRadius","imageFit","imageBackgroundOpacity"]],
   ["text","Text & pricing","النص والأسعار","tag",["textAlign","titleSize","descriptionSize","priceSize","textColorMode","textColor","priceColorMode","priceColor"]],
   ["button","Action button","زر الإجراء","cart",["button","buttonRadius","buttonHeight","buttonFontSize","buttonColorMode","buttonColor"]],
@@ -253,7 +255,7 @@ export default function ThemeCustomization({settings,services,t,lang,onSave,onUp
           </div>
           <p className="theme-hint">{card.sizeMode==="custom"?`${card.width} × ${card.height} px · ${choose(lang,"Fits available width; height expands if needed for content.","يتناسب العرض مع الشاشة ويزداد الارتفاع للمحتوى عند الحاجة.")}`:choose(lang,"Original size adapts to the screen.","يتكيف الحجم الأصلي مع الشاشة.")}</p>
           <details className="theme-quick-glow-group"><summary>{choose(lang,"Rounded border glow quick controls","التحكم السريع في توهج الحافة")}</summary><div className="theme-quick-size theme-quick-glow">
-            {cardFields.filter(f=>["glow","glowStyle","glowStrength","glowSpeed","glowColorMode","glowColor"].includes(f[0])).map(field=><Field key={field[0]} field={field} section="cardTheme" value={card[field[0]]} change={changeCard} lang={lang} disabled={busy} quick/>)}
+            {cardFields.filter(f=>["glow","glowStyle","glowStrength","glowSpeed","glowColorMode","glowColor","glowColor2","glowColor3"].includes(f[0])).map(field=><Field key={field[0]} field={field} section="cardTheme" value={card[field[0]]} change={changeCard} lang={lang} disabled={busy} quick/>)}
           </div></details>
           <p className="theme-hint" role="status">{previewUsesIndependent?choose(lang,"Previewing independent card styling","معاينة التصميم المستقل للبطاقات"):choose(lang,"Previewing the current whole website theme","معاينة تصميم الموقع الحالي")}</p>
           <div className="theme-preview-grid card-frost-stage" {...cardGridAppearance(card)}>

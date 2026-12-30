@@ -62,7 +62,9 @@ test("authenticated settings, profiles, restoration and uploaded assets persist 
     let asset=await request(app).get(uploaded).expect(200).expect("Content-Type",/image\/png/).expect("X-Content-Type-Options","nosniff");
     assert.deepEqual(asset.body,PNG);
     await request(app).get("/api/design-assets/not-real").expect(404);
+    await request(app).put("/api/admin/settings").set(auth).send({cardTheme:{glowColorMode:"custom",glowColor:"#1246ef",glowColor2:"#f7aa22",glowColor3:"#22efb9"}}).expect(200);
     const before=designSnapshotFromSettings(await getSettings(pool));
+    assert.equal(before.cardTheme.glowColor2,"#f7aa22");assert.equal(before.cardTheme.glowColor3,"#22efb9");
     const design=structuredClone(DEFAULT_WEBSITE_DESIGN);
     design.overrides.header.nameEn="Global Fixture";design.overrides.header.logo=uploaded;design.overrides.home.heroVisible="hide";
     design.overrides.palette.wallpaper=uploaded;design.overrides.responsive.mobileColumns=2;
@@ -77,6 +79,8 @@ test("authenticated settings, profiles, restoration and uploaded assets persist 
     assert.equal(api.complaintEmail,"fixture@example.test");assert.equal(api.ownersEn,"Fixture Owner");
     const privateSettings=(await request(app).get("/api/admin/settings").set(auth).expect(200)).body.settings;
     assert.deepEqual(privateSettings.websiteDesign,normalizeWebsiteDesign(design));
+    assert.equal(privateSettings.websiteDesign.profiles[0].design.cardTheme.glowColor3,"#22efb9");
+    assert.equal(privateSettings.websiteDesign.previous.cardTheme.glowColor2,"#f7aa22");
     // A restart drops authentication sessions, but the same settings table and
     // uploaded asset remain available. Restore uses only prior appearance.
     app.locals.cleanup();app=await createApp(pool,dir);
@@ -86,6 +90,7 @@ test("authenticated settings, profiles, restoration and uploaded assets persist 
     const restored={...design,overrides:before.overrides,previous:designSnapshotFromSettings(await getSettings(pool))};
     await request(app).put("/api/admin/settings").set(freshAuth).send({websiteDesign:restored,websiteTheme:before.websiteTheme,cardTheme:before.cardTheme,seasonal:before.seasonal,footerTheme:before.footerTheme,buttonHover:before.buttonHover}).expect(200);
     assert.deepEqual((await getSettings(pool)).websiteDesign.overrides,before.overrides);
+    assert.equal((await getSettings(pool)).cardTheme.glowColor2,"#f7aa22");assert.equal((await getSettings(pool)).cardTheme.glowColor3,"#22efb9");
     assert.equal((await getSettings(pool)).ownersEn,"Fixture Owner");
     // Bootstrap never leaks private saved profiles or previous restore data.
     const dist=path.join(dir,"fixture-dist");await fs.mkdir(dist);await fs.writeFile(path.join(dist,"index.html"),"<html><head></head><body></body></html>");

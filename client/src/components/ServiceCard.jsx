@@ -1,5 +1,5 @@
 import { localizedDesignText } from "@shared/websiteDesign.js";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import "./subscription-glass.css";
 import "./theme-customization.css";
 import { useSettings } from "../context/SettingsContext.jsx";
@@ -32,6 +32,7 @@ function CardAtmosphere({ service }) {
 
 export default function ServiceCard({ service, lang, t, onViewPlans, themeOverride, independentOverride, preview = false }) {
   const { settings } = useSettings();
+  const glowId = "card-edge-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const designHome=settings.websiteDesign?.overrides?.home;
   const popularLabel=localizedDesignText(designHome,"popular",lang,t.popularBadge);
   const unavailableLabel=localizedDesignText(designHome,"outOfStock",lang,t.outOfStock);
@@ -87,8 +88,16 @@ export default function ServiceCard({ service, lang, t, onViewPlans, themeOverri
       <CardAtmosphere service={service} />
       {theme.glow && theme.glowStrength > 0 && (
         <svg className="card-border-glow" aria-hidden="true" focusable="false">
-          <rect className="card-border-glow-main" x="1.5" y="1.5" width="99%" height="99%" rx="20" pathLength="100" />
-          <rect className="card-border-glow-tail" x="1.5" y="1.5" width="99%" height="99%" rx="20" pathLength="100" />
+          <defs><linearGradient id={glowId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" className="card-glow-stop-1" />
+            <stop offset="26%" className="card-glow-stop-2" />
+            <stop offset="52%" className="card-glow-stop-3" />
+            <stop offset="78%" className="card-glow-stop-2" />
+            <stop offset="100%" className="card-glow-stop-1" />
+          </linearGradient></defs>
+          <rect className="card-border-glow-base" x="1.5" y="1.5" width="99%" height="99%" rx="20" pathLength="100" style={{ stroke: `url(#${glowId})` }} />
+          <rect className="card-border-glow-main" x="1.5" y="1.5" width="99%" height="99%" rx="20" pathLength="100" style={{ stroke: `url(#${glowId})` }} />
+          <rect className="card-border-glow-tail" x="1.5" y="1.5" width="99%" height="99%" rx="20" pathLength="100" style={{ stroke: `url(#${glowId})` }} />
         </svg>
       )}
       {stacked && (service.popular || statusBadge) ? (

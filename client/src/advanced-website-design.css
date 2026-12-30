@@ -80,9 +80,8 @@ html[data-design-palette-font] body :is(.app-shell,.glass-modal,.website-entranc
 html[data-design-palette-font] body :is(.home-main h1,.catalog h2,.admin-fs h1,.glass-modal h2){
   font-family:var(--design-font-family)!important;
 }
-/* The same selected asset is used by hero, the shared frosted subscription
-   stage and actual admin preview. The existing responsive originals remain
-   untouched until an explicit uploaded/HTTPS image is selected. */
+/* The selected wallpaper is used by the hero and existing wallpaper-bearing
+   screens only. Catalog and admin card stages use an abstract palette backdrop. */
 html[data-design-palette-wallpaper]{--wallpaper-image:var(--design-palette-wallpaper)!important;}
 html[data-design-palette-wallpaper-dim] body .home-main .hero-banner-media{
   background-image:linear-gradient(color-mix(in srgb,var(--t-bg) var(--design-palette-wallpaper-dim),transparent),color-mix(in srgb,var(--t-bg) var(--design-palette-wallpaper-dim),transparent)),var(--wallpaper-image)!important;
