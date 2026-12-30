@@ -1,3 +1,4 @@
+import { websiteThemePreview } from "../lib/websiteThemeRuntime.js";
 import { UiIcon } from "./UiIcon.jsx";
 import { useRef, useState } from "react";
 import { useSettings } from "../context/SettingsContext.jsx";
@@ -239,6 +240,7 @@ export default function ComplaintForm({ t }) {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if(websiteThemePreview)return;
     setError("");
 
     const missing = firstMissingField();

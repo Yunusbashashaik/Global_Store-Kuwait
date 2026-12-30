@@ -1,3 +1,6 @@
+import { registerDesignAssetStorageRoutes } from "./mysql/designAssets.js";
+import { getSetting, setSetting } from "./models/Settings.js";
+import { requireAdmin } from "./middleware/auth.js";
 import { sendStorefront } from "./storefront.js";
 import { listPublicServices } from "./models/Service.js";
 import { getAllSettings } from "./models/Settings.js";
@@ -6,7 +9,7 @@ import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 import { getHealthPayload } from "./health.js";
-import { getDataDir, initDatabase } from "./db/connection.js";
+import { getDataDir, initDatabase, flushActiveStore } from "./db/connection.js";
 import { mountUploadStatic } from "./middleware/staticUploads.js";
 import { seedDatabase } from "./db/seed.js";
 import { adminRouter } from "./routes/admin.js";
@@ -30,7 +33,7 @@ console.log(
 const app = express();
 app.set("trust proxy", 1);
 app.use(cors({ origin: true }));
-app.use(express.json());
+app.use(express.json({limit:"256kb"}));
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/api/health", (_req, res) => {
@@ -41,6 +44,10 @@ mountUploadStatic(app);
 app.use("/api/services", servicesRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/api/admin", adminRouter);
+registerDesignAssetStorageRoutes(app,{
+  read:key=>getSetting(key),
+  write:(key,value)=>{if(getSetting(key)===undefined){setSetting(key,value);flushActiveStore();}},
+},requireAdmin);
 app.use("/api/complaints", complaintRouter);
 
 const clientDist = path.join(__dirname, "..", "..", "client", "dist");

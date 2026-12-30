@@ -1,3 +1,4 @@
+import { publicWebsiteDesign } from "@shared/websiteDesign.js";
 function initialCatalog() {
   try {
     const list = JSON.parse(document.getElementById("initial-public-catalog")?.textContent || "null");
@@ -36,10 +37,12 @@ function readCachedServices() {
   return null;
 }
 
+function isDesignPreview(){try{return window.parent!==window&&new URLSearchParams(window.location.search).has("websiteThemePreview");}catch{return false;}}
 function writeCachedServices(services) {
   if (typeof window === "undefined") return;
   if (!Array.isArray(services)) return;
   latestCatalog = services;
+  if(isDesignPreview())return;
   try {
     localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(services.map(forCache)));
   } catch {
@@ -62,9 +65,9 @@ function readCachedSettings() {
 
 function writeCachedSettings(settings) {
   if (typeof window === "undefined") return;
-  if (!settings || typeof settings !== "object") return;
+  if (!settings || typeof settings !== "object" || isDesignPreview()) return;
   try {
-    localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(settings));
+    localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify({...settings,websiteDesign:publicWebsiteDesign(settings.websiteDesign)}));
   } catch {
     /* ignore quota */
   }
@@ -106,7 +109,7 @@ let resolvedBase;
 let backendAvailable;
 
 function persistApiBase(base) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || isDesignPreview()) return;
   try {
     localStorage.setItem(API_BASE_KEY, trimSlash(base));
   } catch {
@@ -328,6 +331,13 @@ export async function adminFetchSettings(token) {
   return data.settings;
 }
 
+export async function adminUploadDesignAsset(token,file){
+  const formData=new FormData();formData.append("image",file);
+  const data=await requestJson("/api/admin/design-assets",{method:"POST",token,formData});
+  if(typeof data.url!=="string"||!/^\/api\/design-assets\/[a-f0-9]{32}$/.test(data.url))throw new Error("Invalid design asset response");
+  return data.url;
+}
+
 export async function adminSaveSettings(token, patch) {
   const data = await requestJson("/api/admin/settings", {
     method: "PUT",
@@ -335,7 +345,7 @@ export async function adminSaveSettings(token, patch) {
     body: patch,
   });
   writeCachedSettings(data.settings);
-  window.dispatchEvent(new CustomEvent("gs:settings-updated", { detail: data.settings }));
+  window.dispatchEvent(new CustomEvent("gs:settings-updated", { detail: {...data.settings,websiteDesign:publicWebsiteDesign(data.settings.websiteDesign)} }));
   return data.settings;
 }
 

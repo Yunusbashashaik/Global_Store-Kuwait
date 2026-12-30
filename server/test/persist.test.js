@@ -1,3 +1,4 @@
+import { DEFAULT_WEBSITE_DESIGN } from "../../shared/websiteDesign.js";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import fs from "fs";
@@ -49,7 +50,9 @@ describe("admin catalog persistence", () => {
     initDatabase(path.join(dir, "unused.db"), { engine: "json", jsonPath });
     await seedDatabase();
 
+    const design=structuredClone(DEFAULT_WEBSITE_DESIGN);design.overrides.header.nameEn="Fixture Design";
     updateSettings({
+      websiteDesign:design,
       complaintEmail: "persist@example.com",
       aboutEn: "Kept about text",
     });
@@ -63,6 +66,7 @@ describe("admin catalog persistence", () => {
     const settings = getAllSettings();
     assert.equal(settings.complaintEmail, "persist@example.com");
     assert.equal(settings.aboutEn, "Kept about text");
+    assert.equal(settings.websiteDesign.overrides.header.nameEn,"Fixture Design");
     assert.equal(fs.existsSync(`${jsonPath}.bak`), false);
   });
 

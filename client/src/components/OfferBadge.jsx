@@ -1,3 +1,5 @@
+import { localizedDesignText } from "@shared/websiteDesign.js";
+import { useSettings } from "../context/SettingsContext.jsx";
 import { useEffect, useState } from "react";
 import {
   formatCountdown,
@@ -6,6 +8,8 @@ import {
 } from "@shared/offers.js";
 
 export default function OfferBadge({ service, t, lang, inline = false }) {
+  const {settings}=useSettings();
+  const designHome=settings.websiteDesign?.overrides?.home;
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -16,7 +20,9 @@ export default function OfferBadge({ service, t, lang, inline = false }) {
   if (!isActiveOffer(service, now)) return null;
 
   const countdown = formatCountdown(remainingOfferMs(service, now));
-  const label = service.offerType === "eid" ? t.offerEid : service.offerType === "newYear" ? t.offerNewYear : t.offerSpecial;
+  const label = localizedDesignText(designHome,
+    service.offerType==="eid"?"eid":service.offerType==="newYear"?"newYear":"special",lang,
+    service.offerType==="eid"?t.offerEid:service.offerType==="newYear"?t.offerNewYear:t.offerSpecial);
   const className = [
     "service-oos-badge",
     "service-offer-badge",

@@ -1,3 +1,4 @@
+import { readAdvancedPreview } from "./websiteDesignPreview.js";
 import { INTRO_TIMINGS, isWebsiteTheme, normalizeWebsiteTheme } from "@shared/websiteTheme.js";
 
 // A draft URL is honored only inside our same-origin admin preview iframe.
@@ -7,7 +8,10 @@ function getPreview() {
     if (window.parent === window || window.parent.location.origin !== location.origin) return null;
     const params = new URLSearchParams(location.search);
     const value = JSON.parse(params.get("websiteThemePreview") || "null");
-    return isWebsiteTheme(value) ? {value:normalizeWebsiteTheme(value),intro:params.get("replayIntro")==="1"} : null;
+    const advanced=readAdvancedPreview(params);
+    const screen=["storefront","login","about","complaint"].includes(params.get("previewScreen"))?params.get("previewScreen"):"storefront";
+    return advanced ? {value:advanced.value.websiteTheme,design:advanced.value,designId:advanced.id,screen,intro:params.get("replayIntro")==="1"} :
+      isWebsiteTheme(value) ? {value:normalizeWebsiteTheme(value),intro:params.get("replayIntro")==="1",screen:"storefront"} : null;
   } catch { return null; }
 }
 export const websiteThemePreview = getPreview();

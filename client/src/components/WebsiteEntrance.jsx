@@ -1,4 +1,5 @@
-import { useEffect, useId } from "react";
+import { localizedDesignText } from "@shared/websiteDesign.js";
+import { useEffect, useId, useMemo } from "react";
 import { INTRO_TIMINGS, normalizeWebsiteTheme } from "@shared/websiteTheme.js";
 
 // Original vector artwork, sharp at any pixel density; only one small SVG animates.
@@ -62,9 +63,10 @@ function IntroArt({ id }) {
   </svg>;
 }
 
-export default function WebsiteEntrance({ active, onFinish, lang, theme }) {
+export default function WebsiteEntrance({ active, onFinish, lang, theme, design }) {
   const value=normalizeWebsiteTheme(theme);
-  const timing=INTRO_TIMINGS[value.introSpeed];
+  const duration=design?.entrance?.duration||0;
+  const timing=useMemo(()=>duration?{hold:Math.round(duration*.6),reveal:duration-Math.round(duration*.6)}:INTRO_TIMINGS[value.introSpeed],[duration,value.introSpeed]);
   useEffect(() => {
     if (!active) return;
     const dismiss = event => {
@@ -90,14 +92,14 @@ export default function WebsiteEntrance({ active, onFinish, lang, theme }) {
   return (
     <button type="button" className="website-entrance premium-entrance" data-intro-theme={value.theme} onClick={onFinish}
       aria-label={lang === "ar" ? "تخطي المقدمة" : "Skip website introduction"}
-      onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === "kuwait-welcome-exit") onFinish(); }}>
+      onAnimationEnd={event => { if (event.target === event.currentTarget && (event.animationName === "kuwait-welcome-exit" || event.animationName.startsWith("design-intro-exit-"))) onFinish(); }}>
       <span className="intro-stage" aria-hidden="true">
         <IntroArt id={value.theme}/>
         <span className="website-entrance-copy">
           <span className="website-entrance-logo">
-            <img src={`${import.meta.env.BASE_URL}brand-logo.jpg`} alt="" width="300" height="300" fetchPriority="high" />
+            <img src={design?.header?.logo || `${import.meta.env.BASE_URL}brand-logo.jpg`} alt="" width="300" height="300" fetchPriority="high" />
           </span>
-          <strong>GLOBAL STORE</strong>
+          <strong>{localizedDesignText(design?.header,"name",lang,"GLOBAL STORE")}</strong>
           <small>PREMIUM DIGITAL ENTERTAINMENT · KUWAIT</small>
         </span>
       </span>

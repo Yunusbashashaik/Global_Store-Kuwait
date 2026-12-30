@@ -1,3 +1,4 @@
+import { isWebsiteDesign, normalizeWebsiteDesign } from "../../../shared/websiteDesign.js";
 import { isWebsiteTheme, normalizeWebsiteTheme } from "../../../shared/websiteTheme.js";
 import { isButtonHover, normalizeButtonHover } from "../../../shared/buttonHover.js";
 import { isThemeSettings, normalizeThemeSettings } from "../../../shared/themeCustomization.js";
@@ -42,6 +43,7 @@ export function countSettings() {
 export function replaceAllSettings(settings = {}) {
   for (const [key, value] of Object.entries(settings || {})) {
     if (value === undefined) continue;
+    if (key==="websiteDesign") { if(!isWebsiteDesign(value)) throw new Error("Invalid advanced website design settings"); setSetting(key,normalizeWebsiteDesign(value));continue; }
     setSetting(key, value);
   }
   return getAllSettings();
@@ -54,6 +56,7 @@ export function getAllSettings() {
     footerTheme: normalizeThemeSettings("footerTheme", getSetting("footerTheme")),
     buttonHover: normalizeButtonHover(getSetting("buttonHover")),
     websiteTheme: normalizeWebsiteTheme(getSetting("websiteTheme")),
+    websiteDesign: normalizeWebsiteDesign(getSetting("websiteDesign")),
     complaintEmail: getSetting("complaintEmail", DEFAULT_SETTINGS.complaintEmail),
     whatsappNumbers: getSetting(
       "whatsappNumbers",
@@ -68,6 +71,7 @@ export function getAllSettings() {
 }
 
 export function updateSettings(patch = {}, options = {}) {
+  if(patch.websiteDesign!==undefined&&!isWebsiteDesign(patch.websiteDesign))throw new Error("Invalid advanced website design settings");
   if (patch.websiteTheme !== undefined && !isWebsiteTheme(patch.websiteTheme)) throw new Error("Invalid website theme settings");
   if (patch.buttonHover !== undefined && !isButtonHover(patch.buttonHover)) throw new Error("Invalid button hover effect");
   for (const key of ["cardTheme", "footerTheme"]) {
@@ -76,6 +80,7 @@ export function updateSettings(patch = {}, options = {}) {
   for (const key of ["cardTheme", "footerTheme"]) {
     if (patch[key] !== undefined) setSetting(key, normalizeThemeSettings(key, patch[key], getSetting(key)));
   }
+  if (patch.websiteDesign !== undefined) setSetting("websiteDesign", normalizeWebsiteDesign(patch.websiteDesign));
   if (patch.buttonHover !== undefined) setSetting("buttonHover", patch.buttonHover);
   if (patch.websiteTheme !== undefined) setSetting("websiteTheme", normalizeWebsiteTheme(patch.websiteTheme, getSetting("websiteTheme")));
   if (patch.seasonal !== undefined) {

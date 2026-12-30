@@ -1,0 +1,78 @@
+/* Kuwait Original does not publish --t-* tokens until a preset is selected.
+   When the optional advanced controls are active, give the shared runtime the
+   existing GS navy/blue/gold palette, never unstyled invalid variable values. */
+html:not([data-website-theme])[data-design-active]{
+  --t-bg:#07101d;--t-panel:#172d48;--t-panel2:#213c58;--t-surf:#101f32;
+  --t-text:#eff8ff;--t-muted:#b9cde3;--t-a:#93ceff;--t-b:#edc688;--t-border:#84baff8c;
+  --t-back:radial-gradient(ellipse at 15% 0%,#1d4366,transparent 56%),#07101d;
+  --t-nav:linear-gradient(140deg,#172d48,#101f32);--t-card:linear-gradient(140deg,#172d48,#101f32);
+  --t-cta:linear-gradient(135deg,#286bad,#174785 58%,#15315a);--t-highlight:linear-gradient(135deg,#93ceff,#edc688);
+}
+html[data-design-palette-accent] body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription[data-card-render="site"]{
+  --frost-a:var(--t-a);--frost-b:var(--t-b);--frost-edge:var(--t-border);--frost-button:var(--t-cta);
+}
+html[data-design-palette-background] body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription[data-card-render="site"]{
+  --frost-base:var(--t-panel);--frost-mid:var(--t-surf);--frost-bottom:var(--t-panel2);--frost-edge:var(--t-border);
+  --frost-text:var(--t-text);--frost-muted:var(--t-muted);
+}
+html:is([data-design-palette-text],[data-design-palette-auto-ink]) body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription[data-card-render="site"]{
+  --frost-text:var(--t-text);--frost-price:var(--t-text);
+}
+html[data-design-palette-muted] body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription[data-card-render="site"]{--frost-muted:var(--t-muted);}
+html[data-design-palette-secondary]:not([data-design-palette-text]):not([data-design-palette-auto-ink]) body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription[data-card-render="site"]{
+  --frost-price:color-mix(in srgb,var(--t-b) 70%,var(--t-text));
+}
+/* The Kuwait premium admin uses a country-specific --work-* token family.
+   Apply the same shared advanced settings to the real panel, fields and tiles. */
+html[data-design-admin-panel] body .admin-fs{
+  --work-bg:var(--design-admin-panel);--work-panel:color-mix(in srgb,var(--design-admin-panel) 88%,var(--work-text));
+  --work-surface:color-mix(in srgb,var(--design-admin-panel) 94%,var(--work-text));
+}
+html[data-design-admin-login-background] body .admin-login-modal{
+  --work-bg:var(--design-admin-login-background);--work-panel:color-mix(in srgb,var(--design-admin-login-background) 90%,var(--work-text));
+  --work-surface:color-mix(in srgb,var(--design-admin-login-background) 96%,var(--work-text));
+}
+html[data-design-admin-text] body :is(.admin-fs,.admin-login-modal){--work-text:var(--design-admin-text);--work-muted:color-mix(in srgb,var(--work-text) 76%,var(--work-panel));}
+html[data-design-admin-auto-ink] body .admin-fs{--work-text:var(--design-admin-auto-text);--work-muted:color-mix(in srgb,var(--work-text) 78%,var(--work-panel));}
+html[data-design-login-auto-ink] body .admin-login-modal{--work-text:var(--design-login-auto-text);--work-muted:color-mix(in srgb,var(--work-text) 78%,var(--work-panel));}
+html[data-design-admin-accent] body :is(.admin-fs,.admin-login-modal){--work-accent:var(--design-admin-accent);}
+html[data-design-admin-icon-size] body .admin-fs .admin-action-icon{
+  width:min(calc(var(--design-admin-icon-size) + 14px),62px);height:min(calc(var(--design-admin-icon-size) + 14px),62px);
+}
+html[data-design-admin-icon-size] body .admin-fs .admin-action-icon .ui-icon{
+  width:var(--design-admin-icon-size)!important;height:var(--design-admin-icon-size)!important;
+}
+html[data-design-admin-icon-size] body :is(.admin-fs,.admin-login-modal) .admin-label-icon .ui-icon{
+  width:min(var(--design-admin-icon-size),28px)!important;height:min(var(--design-admin-icon-size),28px)!important;
+}
+@media(max-width:600px){
+  html[data-design-admin-icon-size] body .admin-fs .admin-action-icon{width:min(calc(var(--design-admin-icon-size) + 12px),48px);height:min(calc(var(--design-admin-icon-size) + 12px),48px);}
+  html[data-design-admin-icon-size] body .admin-fs .admin-action-icon .ui-icon{width:min(var(--design-admin-icon-size),32px)!important;height:min(var(--design-admin-icon-size),32px)!important;}
+}
+html[data-design-admin-about-background] body .public-about-glass{
+  --work-panel:var(--design-admin-about-background);--work-surface:color-mix(in srgb,var(--work-panel) 92%,var(--work-text));
+}
+html[data-design-admin-about-text] body .public-about-glass{--work-text:var(--design-admin-about-text);}
+html[data-design-about-auto-ink] body .public-about-glass{--work-text:var(--design-about-auto-text);}
+html[data-design-admin-complaint-background] body :is(.public-complaint-glass,.complaint-page){
+  --work-panel:var(--design-admin-complaint-background);--work-surface:color-mix(in srgb,var(--work-panel) 94%,var(--work-text));
+}
+html[data-design-admin-complaint-text] body :is(.public-complaint-glass,.complaint-page){--work-text:var(--design-admin-complaint-text);}
+html[data-design-complaint-auto-ink] body :is(.public-complaint-glass,.complaint-page){--work-text:var(--design-complaint-auto-text);}
+html:is([data-design-admin-about-text],[data-design-about-auto-ink]) body .public-about-glass,
+html:is([data-design-admin-complaint-text],[data-design-complaint-auto-ink]) body :is(.public-complaint-glass,.complaint-page){
+  --work-muted:color-mix(in srgb,var(--work-text) 78%,var(--work-panel));
+}
+html[data-design-header-logo-size] .app-shell{--site-header-height:max(69px,calc(var(--design-header-logo-size) + 14px));}
+html[data-design-header-logo-size] body .site-header .header-inner{min-height:var(--site-header-height,69px);}
+html[data-design-header-menu-font-size] body .site-header .nav-links{flex-wrap:wrap;}
+html[data-design-header-scroll="static"] .home-shell{--site-header-height:0px!important;}
+@media(max-width:780px){
+  html[data-design-header-logo-size] .app-shell{--site-header-height:max(57px,calc(min(var(--design-header-logo-size),15vw) + 12px));}
+}
+/* Explicit screen customizations should override the general site palette. */
+html[data-design-admin-about-background] body .glass-modal.design-about-dialog:not(.admin-login-modal){background:var(--design-admin-about-background)!important;}
+html[data-design-admin-complaint-background] body .glass-modal.design-complaint-dialog:not(.admin-login-modal){background:var(--design-admin-complaint-background)!important;}
+html[data-design-admin-complaint-button] body :is(.glass-modal.design-complaint-dialog,.complaint-page) .complaint-form .btn.btn-primary:not(:disabled):not([data-button-hover="liquid"]){
+  background:var(--design-admin-complaint-button)!important;color:var(--design-complaint-button-ink)!important;border-color:var(--design-admin-complaint-button)!important;
+}

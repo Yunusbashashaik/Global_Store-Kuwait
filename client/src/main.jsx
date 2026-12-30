@@ -13,6 +13,9 @@ import "./website-theme.css";
 import "./website-entrance.css";
 import "./admin-premium.css";
 import "./card-glass.css";
+import "./advanced-website-design.css";
+import "./advanced-design-editor.css";
+import "./kuwait-design-adapter.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

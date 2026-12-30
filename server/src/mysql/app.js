@@ -1,3 +1,5 @@
+import { publicWebsiteDesign } from "../../../shared/websiteDesign.js";
+import { registerDesignAssetRoutes } from "./designAssets.js";
 import { managedSession, displayCache } from './continuity.js';
 import { migrateOnce } from './migrate.js';
 import express from 'express';
@@ -102,6 +104,7 @@ export async function createApp(pool, dataDir, restorePreview = false) {
         (req.method === 'POST' && req.path === '/admin/catalog-backup')) return next();
     res.status(409).json({ error: 'Preview setup only allows a one-time catalog restore.' });
   });
+  registerDesignAssetRoutes(app,pool);
   app.get('/api/admin/me', (_req, res) => res.json({ ok: true, role: 'admin' }));
   // Public catalog metadata only: fetch uploaded images separately through the existing image endpoint.
   const cache = restorePreview ? null : displayCache(dataDir, process.env.DB_NAME || 'local');
@@ -118,7 +121,7 @@ export async function createApp(pool, dataDir, restorePreview = false) {
   app.locals.refreshCatalog = publicServices;
   app.get('/api/services', wrap(async (_req, res) => res.json({ services: await publicServices() })));
   app.get('/api/admin/services', wrap(async (_req, res) => res.json({ services: await listServices(pool) })));
-  app.get('/api/settings', wrap(async (_req, res) => res.json({ settings: await getSettings(pool) })));
+  app.get('/api/settings', wrap(async (_req, res) => { const settings=await getSettings(pool);res.json({settings:{...settings,websiteDesign:publicWebsiteDesign(settings.websiteDesign)}}); }));
   app.get('/api/admin/settings', wrap(async (_req, res) => res.json({ settings: { ...await getSettings(pool), complaintManagement: true } })));
   app.put('/api/admin/settings', wrap(async (req, res) => res.json({ settings: { ...await transaction(pool, db => putSettings(db, req.body)), complaintManagement: true } })));
   const refreshAfterWrite = async () => {

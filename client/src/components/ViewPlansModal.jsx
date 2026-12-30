@@ -1,3 +1,5 @@
+import { localizedDesignText } from "@shared/websiteDesign.js";
+import { useSettings } from "../context/SettingsContext.jsx";
 import "./subscription-glass.css";
 import { useState } from "react";
 import { useCart } from "../cart/CartContext.jsx";
@@ -8,6 +10,8 @@ import OfferBadge from "./OfferBadge.jsx";
 import ServiceIcon from "./ServiceIcon.jsx";
 
 export default function ViewPlansModal({ service, lang, t, onClose }) {
+  const {settings}=useSettings();
+  const unavailableLabel=localizedDesignText(settings.websiteDesign?.overrides?.home,"outOfStock",lang,t.outOfStock);
   const [duration, setDuration] = useState("month");
   const { addItem, getQty, increment, decrement, itemKey } = useCart();
   const oos = !isActiveOffer(service) && isOutOfStock(service);
@@ -37,7 +41,7 @@ export default function ViewPlansModal({ service, lang, t, onClose }) {
           {isActiveOffer(service) ? (
             <OfferBadge service={service} t={t} lang={lang} inline />
           ) : oos ? (
-            <p className="service-oos-badge service-oos-badge--inline">{t.outOfStock}</p>
+            <p className="service-oos-badge service-oos-badge--inline">{unavailableLabel}</p>
           ) : null}
         </div>
 
@@ -55,7 +59,7 @@ export default function ViewPlansModal({ service, lang, t, onClose }) {
           >
             <span className="neon-plan-label"><i aria-hidden="true" />{t.month}</span>
             <span className="plan-price">
-              {oos || !(Number(service.prices.month) > 0) ? t.outOfStock : `${service.prices.month} ${currency}`}
+              {oos || !(Number(service.prices.month) > 0) ? unavailableLabel : `${service.prices.month} ${currency}`}
             </span>
           </button>
           <button
@@ -67,14 +71,14 @@ export default function ViewPlansModal({ service, lang, t, onClose }) {
           >
             <span className="neon-plan-label"><i aria-hidden="true" />{t.year}</span>
             <span className="plan-price">
-              {oos || !(Number(service.prices.year) > 0) ? t.outOfStock : `${service.prices.year} ${currency}`}
+              {oos || !(Number(service.prices.year) > 0) ? unavailableLabel : `${service.prices.year} ${currency}`}
             </span>
           </button>
         </div>
 
         {(oos || !(Number(price) > 0)) ? (
           <button type="button" className="btn btn-primary btn-add-cart" disabled>
-            {t.outOfStock}
+            {unavailableLabel}
           </button>
         ) : qty > 0 ? (
           <div className="qty-selector" aria-label={t.quantity}>

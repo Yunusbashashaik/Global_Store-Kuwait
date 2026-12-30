@@ -1,3 +1,4 @@
+import { publicWebsiteDesign } from "../../shared/websiteDesign.js";
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeWebsiteTheme } from '../../shared/websiteTheme.js';
@@ -14,14 +15,16 @@ export async function sendStorefront(req, res, dist, publicServices, publicSetti
   };
   const readTheme = async () => {
     if (!publicSettings) return null;
-    try { return normalizeWebsiteTheme((await publicSettings()).websiteTheme); }
+    try { const settings=await publicSettings();return {theme:normalizeWebsiteTheme(settings.websiteTheme),design:publicWebsiteDesign(settings.websiteDesign)}; }
     catch (error) { console.error('Initial website theme unavailable:', error.code || error.name); return null; }
   };
-  const [catalog, theme] = await Promise.all([complaint ? null : readCatalog(), readTheme()]);
+  const [catalog, appearance] = await Promise.all([complaint ? null : readCatalog(), readTheme()]);
+  const theme=appearance?.theme;
   let bootstrap = theme ? '<script type="application/json" id="initial-website-theme">' + json(theme) + '</script>' : '';
+  if(appearance?.design)bootstrap+='<script type="application/json" id="initial-website-design">'+json(appearance.design)+'</script>';
   // The original HTML preloads only its static wallpaper. The selected theme CSS
   // will load the matching responsive image; avoid fetching the original too.
-  if ((theme && theme.theme !== "original") || req.query?.websiteThemePreview) {
+  if ((theme && theme.theme !== "original") || appearance?.design?.overrides?.palette?.wallpaper || req.query?.websiteThemePreview) {
     html = html.replace(/<link rel="preload" as="image"[^>]*>/g, "");
   }
   if (complaint) {

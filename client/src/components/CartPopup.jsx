@@ -1,3 +1,4 @@
+import { websiteThemePreview } from "../lib/websiteThemeRuntime.js";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -91,6 +92,7 @@ export default function CartPopup({ open, onClose, lang, t }) {
   if (!open || typeof document === "undefined") return null;
 
   const onOrderWhatsApp = () => {
+    if(websiteThemePreview)return;
     if (!items.length) return;
     const phone = nextSupportNumber();
     const message = buildCartOrderMessage(items, lang, t);
