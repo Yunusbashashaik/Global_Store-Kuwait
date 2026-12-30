@@ -1,3 +1,4 @@
+import { UiIcon } from "./UiIcon.jsx";
 import { useEffect, useState } from 'react';
 import { apiUrl } from '../lib/adminApi.js';
 
@@ -37,8 +38,8 @@ export default function ComplaintManager({ token, onBack, ar }) {
     } catch (e) { setError(e.message); }
   }
   function edit(id, patch) { setItems(list => list.map(item => item.id === id ? { ...item, ...patch } : item)); }
-  return <section>
-    <button className="btn btn-ghost" onClick={onBack}>{ar ? 'العودة للوحة التحكم' : 'Back to dashboard'}</button>
+  return <section className="complaint-admin">
+    <button className="btn btn-ghost" onClick={onBack}><UiIcon name="arrow" className="ui-icon admin-back-icon" />{ar ? 'العودة للوحة التحكم' : 'Back to dashboard'}</button>
     <h2>{ar ? 'شكاوى العملاء' : 'Customer complaints'}</h2>
     {error && <p role="status">{error}</p>}
     {!items.length && <p>{ar ? 'لا توجد شكاوى في هذه الصفحة' : 'No complaints on this page.'}</p>}
@@ -46,12 +47,12 @@ export default function ComplaintManager({ token, onBack, ar }) {
       <h3>{item.subject}</h3><p>{item.full_name} · {item.phone}</p>
       <p style={{ whiteSpace: 'pre-wrap' }}>{item.details}</p>
       <p>{new Date(item.created_at).toLocaleString()}</p>
-      <button className="btn btn-ghost" onClick={() => screenshot(item.id)}>{ar ? 'عرض الصورة' : 'View screenshot'}</button>
+      <button className="btn btn-ghost" onClick={() => screenshot(item.id)}><UiIcon name="clip" />{ar ? 'عرض الصورة' : 'View screenshot'}</button>
       <label>{ar ? 'الحالة' : 'Status'} <select value={item.status} onChange={e => edit(item.id, { status: e.target.value })}>
         <option value="open">{ar ? 'مفتوحة' : 'Open'}</option><option value="in_progress">{ar ? 'قيد المعالجة' : 'In progress'}</option><option value="resolved">{ar ? 'تم الحل' : 'Resolved'}</option>
       </select></label>
       <label>{ar ? 'ملاحظة المسؤول' : 'Admin note'} <textarea value={item.admin_note || ''} onChange={e => edit(item.id, { admin_note: e.target.value })} /></label>
-      <button className="btn btn-primary" disabled={busy} onClick={() => save(item)}>{ar ? 'حفظ الشكوى' : 'Save complaint'}</button>
+      <button className="btn btn-primary" disabled={busy} onClick={() => save(item)}><UiIcon name="save" />{ar ? 'حفظ الشكوى' : 'Save complaint'}</button>
     </article>)}
     {image && <div><button className="btn btn-ghost" onClick={() => setImage('')}>{ar ? 'إغلاق الصورة' : 'Close screenshot'}</button><img src={image} alt="Complaint screenshot" style={{ maxWidth: '100%' }} /></div>}
     <button className="btn btn-ghost" disabled={!offset} onClick={() => setOffset(Math.max(0, offset - 50))}>{ar ? 'السابق' : 'Previous'}</button>

@@ -11,6 +11,7 @@ import "./button-hover.css";
 import "./motion-enhancements.css";
 import "./website-theme.css";
 import "./website-entrance.css";
+import "./admin-premium.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

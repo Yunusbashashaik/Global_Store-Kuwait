@@ -12,6 +12,38 @@ export function UiIcon({ name, className = "ui-icon" }) {
   };
 
   switch (name) {
+    case "plus":
+      return <svg {...common}><path d="M12 5v14M5 12h14"/><rect x="2.5" y="2.5" width="19" height="19" rx="5"/></svg>;
+    case "edit":
+      return <svg {...common}><path d="m14 5 5 5M5 19l1-5L16 4a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L10 18l-5 1z"/></svg>;
+    case "season":
+      return <svg {...common}><path d="M12 2v20M3.35 7l17.3 10M3.35 17 20.65 7M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4-1-1-4M18 19l-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1"/></svg>;
+    case "palette":
+      return <svg {...common}><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7c-.9-.6-.5-1.7.6-1.7h2.5A4.9 4.9 0 0 0 22 11c0-4.6-4.6-8-10-8Z"/><circle cx="7" cy="10" r="1"/><circle cx="10" cy="6.5" r="1"/><circle cx="15" cy="7" r="1"/><circle cx="18" cy="11" r="1"/></svg>;
+    case "message":
+      return <svg {...common}><path d="M20 16a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3zM8 8h8M8 12h5"/></svg>;
+    case "download":
+      return <svg {...common}><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>;
+    case "upload":
+      return <svg {...common}><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>;
+    case "mail":
+      return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>;
+    case "phone":
+      return <svg {...common}><path d="M8 3H5C3 3 3 5 3 7a14 14 0 0 0 14 14h2a2 2 0 0 0 2-2v-3l-5-2-2 2a10 10 0 0 1-6-6l2-2z"/></svg>;
+    case "user":
+      return <svg {...common}><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>;
+    case "logout":
+      return <svg {...common}><path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4"/></svg>;
+    case "save":
+      return <svg {...common}><path d="m5 12 4 4L19 6"/></svg>;
+    case "reset":
+      return <svg {...common}><path d="M5 8a8 8 0 1 1-1 8M5 3v5h5"/></svg>;
+    case "send":
+      return <svg {...common}><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13l11-11"/></svg>;
+    case "clip":
+      return <svg {...common}><path d="M8 12l6-6a4 4 0 0 1 6 6l-9 9a6 6 0 0 1-8-8l9-9a2 2 0 0 1 3 3l-9 9"/></svg>;
+    case "arrow":
+      return <svg {...common}><path d="M5 12h14m-6-6 6 6-6 6"/></svg>;
     case "tag":
       return (
         <svg {...common}>

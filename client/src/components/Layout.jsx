@@ -1,3 +1,4 @@
+import { UiIcon } from "./UiIcon.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -519,8 +520,8 @@ export default function Layout({ lang, setLang, t }) {
       ) : null}
 
       {modal === "about" ? (
-        <GlassModal title={t.aboutTitle} onClose={closeModal}>
-          <p className="modal-prose">{aboutText || t.brandIntro}</p>
+        <GlassModal title={t.aboutTitle} onClose={closeModal} className="public-about-glass">
+          <div className="public-info-hero"><span className="admin-action-icon"><UiIcon name="globe" /></span><p className="modal-prose">{aboutText || t.brandIntro}</p></div>
           <OwnerBlock label={t.adminOwnerBlock} text={ownersText} />
           <SocialLinks t={t} />
         </GlassModal>
@@ -552,8 +553,8 @@ export default function Layout({ lang, setLang, t }) {
       ) : null}
 
       {modal === "complaint" ? (
-        <GlassModal title={t.complaintTitle} onClose={closeModal} wide>
-          <p className="modal-prose complaint-modal-lead">{t.complaintLead}</p>
+        <GlassModal title={t.complaintTitle} onClose={closeModal} className="public-complaint-glass" wide>
+          <div className="public-info-hero"><span className="admin-action-icon"><UiIcon name="headset" /></span><p className="modal-prose complaint-modal-lead">{t.complaintLead}</p></div>
           <ComplaintForm t={t} />
         </GlassModal>
       ) : null}

@@ -1,3 +1,4 @@
+import { UiIcon } from "./UiIcon.jsx";
 import { useEffect, useState } from "react";
 import {
   CARD_THEMES, FOOTER_THEMES, DEFAULT_CARD_THEME, DEFAULT_FOOTER_THEME,
@@ -152,14 +153,14 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
   return <section className="oman-theme-editor" aria-label={t.adminThemeTitle}>
     <div className="theme-topline">
       <p>{choose(lang,"Customize the whole website, cards, footer animation and button effects independently.","خصص تصميم البطاقات وحركة التذييل بشكل مستقل.")}</p>
-      <button className="btn btn-ghost" type="button" disabled={busy} onClick={resetAll}>{choose(lang,"Reset All","إعادة ضبط الكل")}</button>
+      <button className="btn btn-ghost" type="button" disabled={busy} onClick={resetAll}><UiIcon name="reset" />{choose(lang,"Reset All","إعادة ضبط الكل")}</button>
     </div>
     <p className="theme-hint">{choose(lang,"Reset applies the default for that section immediately. Other settings save only when you press Save & Apply.","تعيد إعادة الضبط التصميم الأصلي فوراً. تحفظ الإعدادات الأخرى عند الضغط على حفظ وتطبيق.")}</p>
     <div className="theme-tabs">
-      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeSite} onClick={()=>setTab("websiteTheme")}>{choose(lang,"Website Theme","تصميم الموقع")}</button>
-      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeCard} onClick={()=>setTab("cardTheme")}>{choose(lang,"Subscription Card Settings","إعدادات بطاقات الاشتراك")}</button>
-      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={tab==="footerTheme"} onClick={()=>setTab("footerTheme")}>{choose(lang,"Footer Animation Settings","إعدادات حركة التذييل")}</button>
-      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeHover} onClick={()=>setTab("buttonHover")}>{choose(lang,"Button Hover Effects","تأثيرات الأزرار")}</button>
+      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeSite} onClick={()=>setTab("websiteTheme")}><UiIcon name="globe" />{choose(lang,"Website Theme","تصميم الموقع")}</button>
+      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeCard} onClick={()=>setTab("cardTheme")}><UiIcon name="grid" />{choose(lang,"Subscription Card Settings","إعدادات بطاقات الاشتراك")}</button>
+      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={tab==="footerTheme"} onClick={()=>setTab("footerTheme")}><UiIcon name="season" />{choose(lang,"Footer Animation Settings","إعدادات حركة التذييل")}</button>
+      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeHover} onClick={()=>setTab("buttonHover")}><UiIcon name="bolt" />{choose(lang,"Button Hover Effects","تأثيرات الأزرار")}</button>
     </div>
     {error&&<p className="error-text" role="alert">{error}</p>}
     {activeSite ? <WebsiteThemeSettings value={siteTheme} onChange={setSiteTheme} lang={lang} busy={busy} t={t}
@@ -173,8 +174,8 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
             change={activeCard?changeCard:changeFooter} lang={lang} disabled={busy}/>)}
         </div>
         <div className="theme-actions">
-          <button type="button" className="btn btn-ghost" disabled={busy} onClick={reset}>{activeCard?choose(lang,"Reset Cards","إعادة ضبط البطاقات"):choose(lang,"Reset Footer","إعادة ضبط التذييل")}</button>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={save}>{busy?t.adminWorking:choose(lang,"Save & Apply","حفظ وتطبيق")}</button>
+          <button type="button" className="btn btn-ghost" disabled={busy} onClick={reset}><UiIcon name="reset" />{activeCard?choose(lang,"Reset Cards","إعادة ضبط البطاقات"):choose(lang,"Reset Footer","إعادة ضبط التذييل")}</button>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={save}><UiIcon name="save" />{busy?t.adminWorking:choose(lang,"Save & Apply","حفظ وتطبيق")}</button>
         </div>
       </div>
       <div className="theme-panel theme-preview-panel">

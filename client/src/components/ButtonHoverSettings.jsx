@@ -1,3 +1,4 @@
+import { UiIcon } from "./UiIcon.jsx";
 import { useEffect, useRef } from "react";
 import { BUTTON_HOVER_EFFECTS } from "@shared/buttonHover.js";
 import { installButtonHoverEffects } from "../lib/buttonHoverEffects.js";
@@ -20,8 +21,8 @@ export default function ButtonHoverSettings({ value, setValue, lang, busy, onSav
           </button>)}
         </div>
         <div className="theme-actions">
-          <button className="btn btn-ghost" type="button" onClick={onReset} disabled={busy}>{say(lang,"Reset Button Effects","إعادة ضبط تأثيرات الأزرار")}</button>
-          <button className="btn btn-primary" type="button" onClick={onSave} disabled={busy}>{busy?t.adminWorking:say(lang,"Save & Apply","حفظ وتطبيق")}</button>
+          <button className="btn btn-ghost" type="button" onClick={onReset} disabled={busy}><UiIcon name="reset" />{say(lang,"Reset Button Effects","إعادة ضبط تأثيرات الأزرار")}</button>
+          <button className="btn btn-primary" type="button" onClick={onSave} disabled={busy}><UiIcon name="save" />{busy?t.adminWorking:say(lang,"Save & Apply","حفظ وتطبيق")}</button>
         </div>
       </div>
       <div className="theme-panel theme-preview-panel button-hover-preview" ref={previewRef}>

@@ -1,3 +1,4 @@
+import { UiIcon } from "./UiIcon.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { INTRO_TIMINGS, WEBSITE_THEMES } from "@shared/websiteTheme.js";
 
@@ -60,8 +61,8 @@ export default function WebsiteThemeSettings({value,onChange,onSave,onReset,lang
         </div>
       </div>
       <div className="theme-actions">
-        <button type="button" className="btn btn-ghost" disabled={busy} onClick={onReset}>{say(lang,"Reset Website Theme","إعادة ضبط تصميم الموقع")}</button>
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={onSave}>{busy?t.adminWorking:say(lang,"Save & Apply","حفظ وتطبيق")}</button>
+        <button type="button" className="btn btn-ghost" disabled={busy} onClick={onReset}><UiIcon name="reset" />{say(lang,"Reset Website Theme","إعادة ضبط تصميم الموقع")}</button>
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={onSave}><UiIcon name="save" />{busy?t.adminWorking:say(lang,"Save & Apply","حفظ وتطبيق")}</button>
       </div>
     </div>
     <div className="theme-panel website-theme-preview-panel">
@@ -69,8 +70,8 @@ export default function WebsiteThemeSettings({value,onChange,onSave,onReset,lang
         <div><h2>{say(lang,"Live Whole Website Preview","معاينة الموقع بالكامل")}</h2>
           <p className="theme-hint">{say(lang,"Scroll inside the preview. Try the cart and service dialogs; no orders, form submissions or draft settings are saved.","مرر داخل المعاينة وجرب السلة ونوافذ الخدمات دون حفظ الطلبات أو الإعدادات.")}</p></div>
         <div className="theme-tabs">
-          <button type="button" className="btn btn-ghost" aria-pressed={device==="desktop"} onClick={()=>setDevice("desktop")}>{say(lang,"Desktop","الكمبيوتر")}</button>
-          <button type="button" className="btn btn-ghost" aria-pressed={device==="mobile"} onClick={()=>setDevice("mobile")}>{say(lang,"Mobile","الهاتف")}</button>
+          <button type="button" className="btn btn-ghost" aria-pressed={device==="desktop"} onClick={()=>setDevice("desktop")}><UiIcon name="grid" />{say(lang,"Desktop","الكمبيوتر")}</button>
+          <button type="button" className="btn btn-ghost" aria-pressed={device==="mobile"} onClick={()=>setDevice("mobile")}><UiIcon name="phone" />{say(lang,"Mobile","الهاتف")}</button>
           <button type="button" className="btn btn-primary" disabled={!value.introEnabled} onClick={()=>{setPreviewValue(value);setReplay(n=>n+1);}}>{say(lang,"Replay Logo Opening","إعادة حركة الشعار")}</button>
         </div>
       </div>

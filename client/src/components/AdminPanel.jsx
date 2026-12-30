@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { UiIcon } from "./UiIcon.jsx";
 import GlassModal from "./GlassModal.jsx";
 import {
   adminCreateService,
@@ -45,10 +46,10 @@ const emptyServiceDraft = {
 };
 
 const EDIT_SECTIONS = [
-  { id: "services", labelKey: "adminEditServices" },
-  { id: "email", labelKey: "adminEditEmail" },
-  { id: "contact", labelKey: "adminEditContact" },
-  { id: "about", labelKey: "adminEditAbout" },
+  { id: "services", labelKey: "adminEditServices", icon: "grid" },
+  { id: "email", labelKey: "adminEditEmail", icon: "mail" },
+  { id: "contact", labelKey: "adminEditContact", icon: "phone" },
+  { id: "about", labelKey: "adminEditAbout", icon: "users" },
 ];
 
 const SOCIAL_LABELS = {
@@ -627,16 +628,12 @@ export default function AdminPanel({ open, onClose, t }) {
           ) : (
             <form className="admin-login-form" onSubmit={onLogin}>
               <div className="admin-login-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path
-                    fill="currentColor"
-                    d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"
-                  />
-                </svg>
+                <img src={`${import.meta.env.BASE_URL}brand-logo.jpg`} alt="" />
+                <span className="admin-login-shield"><UiIcon name="shield" /></span>
               </div>
               <p className="admin-lead">{t.adminLoginLead}</p>
               <label>
-                {t.adminUsername}
+                <span className="admin-label-icon"><UiIcon name="user" />{t.adminUsername}</span>
                 <input
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -645,7 +642,7 @@ export default function AdminPanel({ open, onClose, t }) {
                 />
               </label>
               <label>
-                {t.adminPassword}
+                <span className="admin-label-icon"><UiIcon name="lock" />{t.adminPassword}</span>
                 <input
                   type="password"
                   value={password}
@@ -656,7 +653,7 @@ export default function AdminPanel({ open, onClose, t }) {
               </label>
               {error ? <p className="error-text">{error}</p> : null}
               <button type="submit" className="btn btn-primary" disabled={busy}>
-                {busy ? t.adminWorking : t.adminSignIn}
+                <UiIcon name="lock" />{busy ? t.adminWorking : t.adminSignIn}
               </button>
             </form>
           )}
@@ -672,7 +669,7 @@ export default function AdminPanel({ open, onClose, t }) {
                   backTarget === "dashboard" ? goDashboard() : setView(backTarget)
                 }
               >
-                ← {t.adminBack}
+                <UiIcon name="arrow" className="ui-icon admin-back-icon" />{t.adminBack}
               </button>
             ) : (
               <span className="admin-fs-spacer" />
@@ -680,7 +677,7 @@ export default function AdminPanel({ open, onClose, t }) {
             <h1 id="admin-fs-title">{screenTitle}</h1>
             <div className="admin-fs-header-actions">
               <button type="button" className="btn btn-ghost" onClick={logout}>
-                {t.adminLogout}
+                <UiIcon name="logout" />{t.adminLogout}
               </button>
               <button
                 type="button"
@@ -698,7 +695,7 @@ export default function AdminPanel({ open, onClose, t }) {
             </div>
           </header>
 
-          <div className="admin-fs-body">
+          <div className="admin-fs-body" key={view}>
             {view === "themes" && cacheRef.current.settings && (
               <ThemeCustomization settings={cacheRef.current.settings} services={services}
                 lang={document.documentElement.lang === "ar" ? "ar" : "en"} t={t}
@@ -722,45 +719,35 @@ export default function AdminPanel({ open, onClose, t }) {
                   ["size", t.adminSizeLabel, t.seasonSizeNames],
                   ["density", t.adminDensityLabel, t.seasonDensityNames],
                 ].map(([key, label, options]) => (
-                  <label key={key}>{label}
+                  <label key={key}><span className="admin-label-icon"><UiIcon name={{season:"season",enabled:"bolt",speed:"rocket",size:"grid",density:"palette"}[key]} />{label}</span>
                     <select value={String(seasonal[key])} disabled={busy} onChange={e =>
                       setSeasonal({ ...seasonal, [key]: key === "enabled" ? e.target.value === "true" : e.target.value })}>
                       {Object.entries(options).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
                     </select>
                   </label>
                 ))}
-                <button className="btn btn-primary" disabled={busy} type="submit">{t.adminSave}</button>
+                <button className="btn btn-primary" disabled={busy} type="submit"><UiIcon name="save" />{t.adminSave}</button>
               </form>
             )}
             {view === "dashboard" ? (
               <div className="admin-dashboard">
                 <p className="admin-lead">{t.adminDashboardLead}</p>
                 <div className="admin-dashboard-actions">
-                  <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("seasons")} disabled={!seasonal}>{t.adminSeasonalTitle}</button>
-                  <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("themes")} disabled={!settingsDraft}>{t.adminThemeTitle}</button>
-                  {hasComplaints && <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("complaints")}>{t.navComplaint}</button>}
-                  <button type="button" className="btn btn-primary admin-dash-card" onClick={openAdd}>
-                    {t.adminAddServices}
-                  </button>
-                  <button type="button" className="btn btn-ghost admin-dash-card" onClick={openEditMenu}>
-                    {t.adminEditServicesBtn}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost admin-dash-card"
-                    onClick={onExportCatalog}
-                    disabled={busy}
-                  >
-                    {t.adminExportCatalog}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost admin-dash-card"
-                    onClick={() => importInputRef.current?.click()}
-                    disabled={busy}
-                  >
-                    {t.adminImportCatalog}
-                  </button>
+                  {[
+                    ["plus", t.adminAddServices, openAdd, false],
+                    ["edit", t.adminEditServicesBtn, openEditMenu, false],
+                    ["season", t.adminSeasonalTitle, () => setView("seasons"), !seasonal],
+                    ["palette", t.adminThemeTitle, () => setView("themes"), !settingsDraft],
+                    ...(hasComplaints ? [["message", t.navComplaint, () => setView("complaints"), false]] : []),
+                    ["download", t.adminExportCatalog, onExportCatalog, busy],
+                    ["upload", t.adminImportCatalog, () => importInputRef.current?.click(), busy],
+                  ].map(([icon, label, action, disabled]) => (
+                    <button key={icon} type="button" className="btn btn-ghost admin-dash-card" onClick={action} disabled={disabled}>
+                      <span className="admin-action-icon"><UiIcon name={icon} /></span>
+                      <span>{label}</span>
+                      <UiIcon name="arrow" className="ui-icon admin-action-arrow" />
+                    </button>
+                  ))}
                   <input
                     ref={importInputRef}
                     type="file"
@@ -784,7 +771,7 @@ export default function AdminPanel({ open, onClose, t }) {
                     onClick={() => selectEditSection(section.id)}
                     disabled={busy}
                   >
-                    {t[section.labelKey]}
+                    <span className="admin-action-icon"><UiIcon name={section.icon} /></span>{t[section.labelKey]}<UiIcon name="arrow" className="ui-icon admin-action-arrow" />
                   </button>
                 ))}
               </div>
@@ -880,7 +867,7 @@ export default function AdminPanel({ open, onClose, t }) {
                 {error ? <p className="error-text">{error}</p> : null}
                 <div className="admin-form-actions">
                   <button type="submit" className="btn btn-primary" disabled={busy}>
-                    {busy ? t.adminWorking : t.adminSave}
+                    <UiIcon name="save" />{busy ? t.adminWorking : t.adminSave}
                   </button>
                   <button
                     type="button"
@@ -934,7 +921,7 @@ export default function AdminPanel({ open, onClose, t }) {
                 {error ? <p className="error-text">{error}</p> : null}
                 <div className="admin-form-actions">
                   <button type="submit" className="btn btn-primary" disabled={busy}>
-                    {busy ? t.adminWorking : t.adminSave}
+                    <UiIcon name="save" />{busy ? t.adminWorking : t.adminSave}
                   </button>
                   <button
                     type="button"
@@ -1012,7 +999,7 @@ export default function AdminPanel({ open, onClose, t }) {
                 {error ? <p className="error-text">{error}</p> : null}
                 <div className="admin-form-actions">
                   <button type="submit" className="btn btn-primary" disabled={busy}>
-                    {busy ? t.adminWorking : t.adminSave}
+                    <UiIcon name="save" />{busy ? t.adminWorking : t.adminSave}
                   </button>
                   <button
                     type="button"
@@ -1278,7 +1265,7 @@ function ServiceForm({
       {error ? <p className="error-text">{error}</p> : null}
       <div className="admin-form-actions">
         <button type="submit" className="btn btn-primary" disabled={busy || disabled}>
-          {busy ? t.adminWorking : t.adminSave}
+          <UiIcon name="save" />{busy ? t.adminWorking : t.adminSave}
         </button>
         <button type="button" className="btn btn-ghost" onClick={onCancel}>
           {t.adminCancel}
