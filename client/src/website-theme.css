@@ -665,15 +665,15 @@ body .theme-preview-grid .card.service-card.neon-subscription[data-card-custom="
 
 /* Developer lettering and its blinking cursor follow the WEBSITE accent,
    even when the administrator separately chooses a footer effect. */
-.app-shell > footer.site-footer .footer-grid .footer-developer-name{
+.app-shell > footer.site-footer .footer-grid .developer-name-slot .footer-developer-name{
   color:#a5d5ff!important;
   text-shadow:0 0 9px #65b5ff39!important;
 }
-html[data-website-theme] .app-shell > footer.site-footer .footer-grid .footer-developer-name{
+html[data-website-theme] .app-shell > footer.site-footer .footer-grid .developer-name-slot .footer-developer-name{
   color:color-mix(in srgb,var(--t-a) 78%,var(--t-text))!important;
   text-shadow:0 0 9px color-mix(in srgb,var(--t-a) 25%,transparent)!important;
 }
-html[data-website-theme][data-website-footer-override="true"] .app-shell > footer.site-footer .footer-grid .footer-developer-name{
+html[data-website-theme][data-website-footer-override="true"] .app-shell > footer.site-footer .footer-grid .developer-name-slot .footer-developer-name{
   color:color-mix(in srgb,var(--t-a) 68%,#fff)!important;
 }
 
