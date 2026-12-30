@@ -119,3 +119,36 @@ body .site-footer[data-footer-custom="true"]::after{background:linear-gradient(1
   .website-theme-preview-heading .theme-tabs{gap:.3rem;}
   .website-theme-preview-heading .theme-tabs .btn{font-size:.76rem;padding:.5rem .65rem;}
 }
+
+/* Collapsible sections keep comprehensive settings approachable on phones. */
+.card-settings-groups{display:grid;gap:.8rem;margin:.8rem 0 1rem}
+.card-settings-group{
+  border:1px solid var(--work-edge,#456688);border-radius:18px;
+  background:var(--work-action,#11243b);overflow:hidden;
+}
+.card-settings-group summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:.65rem;padding:.8rem;color:var(--work-text,#eef5ff);font-weight:750;
+}
+.card-settings-group summary::-webkit-details-marker{display:none}
+.card-settings-group summary::after{
+  content:"+";font-size:1.3rem;color:var(--work-accent,#98caff);margin-inline-start:auto;
+}
+.card-settings-group[open] summary::after{content:"−"}
+.card-settings-group summary .admin-action-icon{width:35px;height:35px;border-radius:11px}
+.card-settings-group summary .admin-action-icon .ui-icon{width:18px;height:18px}
+.card-settings-count{font-size:.73rem;font-weight:500;color:var(--work-muted,#a4bbdb)}
+.card-settings-group .theme-control-list{padding:0 .85rem;margin:0;gap:.1rem}
+.card-settings-group .card-reset-group{margin:.75rem .85rem;min-height:44px;font-size:.8rem}
+.theme-default-number{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;align-items:center}
+.theme-default-number .btn{font-size:.72rem;padding:.45rem .6rem}
+.theme-quick-glow-group{border:1px solid var(--work-edge,#456688);border-radius:14px;margin:.8rem 0;padding:.65rem}
+.theme-quick-glow-group summary{cursor:pointer;color:var(--work-text,#eef5ff);font-size:.86rem;font-weight:700}
+.theme-quick-glow-group .theme-quick-glow{margin-top:.65rem}
+@media(min-width:980px){
+  .theme-settings-grid .theme-preview-panel{position:sticky;top:.5rem}
+}
+@media(max-width:480px){
+  .card-settings-group .theme-control{grid-template-columns:minmax(0,1fr);gap:.35rem}
+  .card-settings-group .theme-control-list{padding-inline:.65rem}
+  .card-settings-group summary{padding:.65rem;font-size:.87rem}
+}

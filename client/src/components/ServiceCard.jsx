@@ -81,6 +81,12 @@ export default function ServiceCard({ service, lang, t, onViewPlans, themeOverri
       style={{ ...themeStyle, "--brand": service.accent || "#168bff" }}
     >
       <CardAtmosphere service={service} />
+      {theme.glow && theme.glowStrength > 0 && (
+        <svg className="card-border-glow" aria-hidden="true" focusable="false">
+          <rect className="card-border-glow-main" x="1.5" y="1.5" width="99%" height="99%" rx="20" pathLength="100" />
+          <rect className="card-border-glow-tail" x="1.5" y="1.5" width="99%" height="99%" rx="20" pathLength="100" />
+        </svg>
+      )}
       {stacked && (service.popular || statusBadge) ? (
         <div className="service-badge-stack">
           {service.popular && <span className="service-popular-badge">🔥 {t.popularBadge}</span>}

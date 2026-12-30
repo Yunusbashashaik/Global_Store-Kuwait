@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
 import { CARD_THEMES, FOOTER_THEMES, DEFAULT_CARD_THEME, DEFAULT_FOOTER_THEME,
-  isThemeSettings, normalizeThemeSettings, isOriginalTheme, normalizePopular } from '../../shared/themeCustomization.js';
+  isThemeSettings, normalizeThemeSettings, isOriginalTheme, normalizePopular, CARD_BORDER_GLOW_STYLES, CARD_ADVANCED_DEFAULTS, CARD_ADVANCED_RANGES, CARD_GLOW_FIELDS, isCardMaterialField } from '../../shared/themeCustomization.js';
 import { BUTTON_HOVER_EFFECTS, DEFAULT_BUTTON_HOVER, normalizeButtonHover } from '../../shared/buttonHover.js';
 import { isActiveOffer, isExpiredOffer, normalizeOfferType } from '../../shared/offers.js';
 import { createSchema, getSettings, validateSettings, validateService, serviceFromRow } from '../src/mysql/store.js';
@@ -25,6 +25,33 @@ test('eight independent themes preserve original default and validate all values
   for (const footerTheme of [{primary:'#abc'},{density:'max'},{speed:'turbo'},{glow:-1},{developer:1},{unknown:true}]) {
     assert.throws(()=>validateSettings({footerTheme}),/Invalid footerTheme/);
   }
+});
+
+test('nine rounded border glow styles and legacy defaults validate independently', () => {
+  assert.equal(CARD_BORDER_GLOW_STYLES.length,9);
+  for (const item of CARD_BORDER_GLOW_STYLES) {
+    const cardTheme={glowStyle:item.id,glow:true,glowStrength:72,glowColorMode:"custom",glowColor:"#ffcc80",glowSpeed:"fast"};
+    assert.ok(isThemeSettings("cardTheme",cardTheme));
+    assert.equal(validateSettings({cardTheme}).cardTheme.glowStyle,item.id);
+    assert.equal(normalizeThemeSettings("cardTheme",cardTheme).glowColor,"#ffcc80");
+  }
+  const legacy=normalizeThemeSettings("cardTheme",{glow:false,transparency:62,width:300});
+  assert.equal(legacy.glow,false);assert.equal(legacy.glowStyle,"orbit");assert.equal(legacy.transparency,62);assert.equal(legacy.width,300);
+  for (const cardTheme of [{glowStyle:"arbitrary"},{glowColor:"url(x)"},{glowSpeed:"turbo"},{glowColorMode:"brand"},{glowStrength:101}]) assert.throws(()=>validateSettings({cardTheme}),/Invalid cardTheme/);
+  for (const key of CARD_GLOW_FIELDS) assert.equal(isCardMaterialField(key),false);
+});
+test('advanced card controls honor theme sentinels and reject invalid values', () => {
+  for (const [key,[min,max]] of Object.entries(CARD_ADVANCED_RANGES)) {
+    assert.equal(CARD_ADVANCED_DEFAULTS[key],0);
+    for(const value of [0,min,max]) assert.equal(validateSettings({cardTheme:{[key]:value}}).cardTheme[key],value);
+    for(const value of [-1,max+1,"12",min+.5]) assert.throws(()=>validateSettings({cardTheme:{[key]:value}}),/Invalid cardTheme/);
+  }
+  const options={imageFit:"contain",textAlign:"right",textColorMode:"custom",textColor:"#ffffff",priceColorMode:"custom",priceColor:"#ae7920",buttonColorMode:"custom",buttonColor:"#eeeeee"};
+  assert.ok(isThemeSettings("cardTheme",options));
+  assert.deepEqual(normalizeThemeSettings("cardTheme",options),{...DEFAULT_CARD_THEME,...options});
+  for(const key of Object.keys(CARD_ADVANCED_DEFAULTS)) assert.equal(isCardMaterialField(key),false);
+  assert.equal(isCardMaterialField("blur"),true);
+  for(const cardTheme of [{imageFit:"stretch"},{textAlign:"justify"},{textColorMode:"invalid"},{priceColor:"red"},{buttonColorMode:"brand"},{buttonColor:"#fff"}]) assert.throws(()=>validateSettings({cardTheme}),/Invalid cardTheme/);
 });
 
 test('all five independent hover choices validate and old settings stay unchanged', () => {

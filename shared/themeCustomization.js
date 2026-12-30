@@ -20,11 +20,42 @@ export const FOOTER_THEMES = Object.freeze([
   { id: "platinum", en: "Platinum Flow", ar: "تدفق البلاتين", colors: ["#e4e7f2", "#78849d"] },
   { id: "emerald", en: "Emerald Waves", ar: "أمواج الزمرد", colors: ["#32e6a2", "#117b62"] },
 ]);
+export const CARD_BORDER_GLOW_STYLES = Object.freeze([
+  { id: "soft-halo", en: "Soft Halo", ar: "هالة ناعمة" },
+  { id: "orbit", en: "Orbit Light", ar: "ضوء مداري" },
+  { id: "twin-orbit", en: "Twin Orbit", ar: "مدار مزدوج" },
+  { id: "comet", en: "Comet Trail", ar: "ذيل المذنب" },
+  { id: "pulse", en: "Breathing Pulse", ar: "نبض متدرج" },
+  { id: "neon-flow", en: "Neon Flow", ar: "تدفق النيون" },
+  { id: "aurora", en: "Aurora Edge", ar: "حافة الشفق" },
+  { id: "sparkle", en: "Sparkle Trace", ar: "أثر لامع" },
+  { id: "prism", en: "Prismatic Edge", ar: "حافة منشورية" },
+]);
+export const CARD_GLOW_FIELDS = Object.freeze(["glow","glowStrength","glowStyle","glowColorMode","glowColor","glowSpeed"]);
+export const CARD_ADVANCED_DEFAULTS = Object.freeze({
+  cardRadius:0, cardBorderWidth:0, cardPadding:0, cardGapX:0, cardGapY:0, cardShadowStrength:0,
+  imageSize:0, imageRadius:0, imageFit:"theme", imageBackgroundOpacity:0,
+  textAlign:"theme", titleSize:0, descriptionSize:0, priceSize:0,
+  textColorMode:"theme", textColor:"#f1f8ff", priceColorMode:"theme", priceColor:"#f5d89e",
+  buttonRadius:0, buttonHeight:0, buttonFontSize:0, buttonColorMode:"theme", buttonColor:"#286bad",
+  badgeRadius:0, badgeFontSize:0,
+});
+export const CARD_ADVANCED_RANGES = Object.freeze({
+  cardRadius:[8,40], cardBorderWidth:[1,5], cardPadding:[8,32], cardGapX:[4,40], cardGapY:[4,40], cardShadowStrength:[1,100],
+  imageSize:[36,120], imageRadius:[4,50], imageBackgroundOpacity:[1,100],
+  titleSize:[12,24], descriptionSize:[10,18], priceSize:[12,28],
+  buttonRadius:[4,40], buttonHeight:[44,70], buttonFontSize:[12,20],
+  badgeRadius:[4,32], badgeFontSize:[10,16],
+});
+export const isCardMaterialField = key => !["layout","sizeMode","width","height"].includes(key)
+  && !CARD_GLOW_FIELDS.includes(key) && !Object.hasOwn(CARD_ADVANCED_DEFAULTS,key);
 export const DEFAULT_CARD_THEME = Object.freeze({
   theme: "original", animation: true, speed: "normal", intensity: 70,
-  brightness: 75, blur: 16, glow: true, glowStrength: 65, color: "brand",
+  brightness: 75, blur: 16, glow: true, glowStrength: 65,
+  glowStyle: "orbit", glowColorMode: "theme", glowColor: "#71bfff", glowSpeed: "normal", color: "brand",
   colorValue: "#367fff", transparency: 25, hover: true, button: "gradient",
   layout: "vertical", sizeMode: "auto", width: 240, height: 280,
+  ...CARD_ADVANCED_DEFAULTS,
 });
 export const DEFAULT_FOOTER_THEME = Object.freeze({
   theme: "original", animation: true, speed: "normal", intensity: 80,
@@ -36,14 +67,22 @@ const bool = value => typeof value === "boolean";
 const integer = (min,max) => value => Number.isInteger(value) && value >= min && value <= max;
 const hex = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 const percent = integer(0,100);
+const advancedNumbers = Object.fromEntries(Object.entries(CARD_ADVANCED_RANGES).map(([key,[min,max]])=>[key,value=>value===0 || integer(min,max)(value)]));
 const speed = choice("slow","normal","fast");
 const validators = {
   cardTheme: {
     theme: choice(...CARD_THEMES.map(t=>t.id)), animation: bool, speed, intensity: percent,
     brightness: percent, blur: integer(0,30), glow: bool, glowStrength: percent,
+    glowStyle: choice(...CARD_BORDER_GLOW_STYLES.map(item=>item.id)),
+    glowColorMode: choice("theme","custom"), glowColor: hex, glowSpeed: speed,
     color: choice("brand","theme"), colorValue: hex, transparency: percent, hover: bool,
     button: choice("glass","gradient","solid"), layout: choice("vertical","horizontal"),
     sizeMode: choice("auto","custom"), width: integer(160,560), height: integer(180,560),
+    ...advancedNumbers,
+    imageFit: choice("theme","contain","cover"), textAlign: choice("theme","left","center","right"),
+    textColorMode: choice("theme","custom"), textColor:hex,
+    priceColorMode: choice("theme","custom"), priceColor:hex,
+    buttonColorMode: choice("theme","custom"), buttonColor:hex,
   },
   footerTheme: {
     theme: choice(...FOOTER_THEMES.map(t=>t.id)), animation: bool, speed, intensity: percent,
