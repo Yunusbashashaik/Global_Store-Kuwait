@@ -27,3 +27,13 @@ export function publishAdvancedPreview(frame,id,snapshot){
   frame?.contentWindow?.postMessage({type:"gs:advanced-design-preview",id,snapshot},location.origin);
   return true;
 }
+
+const SCREENS=["storefront","login","about","complaint"];
+export function publishAdvancedScreen(frame,id,screen){
+  if(idOk(id)&&SCREENS.includes(screen))frame?.contentWindow?.postMessage({type:"gs:advanced-design-screen",id,screen},location.origin);
+}
+export function readAdvancedScreenMessage(event,id){
+  if(!idOk(id)||window.parent===window||event.source!==window.parent||event.origin!==location.origin||
+     event.data?.type!=="gs:advanced-design-screen"||event.data.id!==id||!SCREENS.includes(event.data.screen))return null;
+  return event.data.screen;
+}

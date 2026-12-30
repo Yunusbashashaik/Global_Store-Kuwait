@@ -7,7 +7,7 @@ import { WEBSITE_THEMES } from "@shared/websiteTheme.js";
 import { SEASONS, SEASON_SPEEDS, SEASON_SIZES, SEASON_DENSITIES } from "@shared/seasonal.js";
 import { BUTTON_HOVER_EFFECTS } from "@shared/buttonHover.js";
 import { UiIcon } from "./UiIcon.jsx";
-import { clearAdvancedPreview, publishAdvancedPreview, storeAdvancedPreview } from "../lib/websiteDesignPreview.js";
+import { clearAdvancedPreview, publishAdvancedPreview, publishAdvancedScreen, storeAdvancedPreview } from "../lib/websiteDesignPreview.js";
 
 const say=(lang,en,ar)=>lang==="ar"?ar:en;
 const words={theme:["Theme default","افتراضي"],show:["Show","إظهار"],hide:["Hide","إخفاء"],solid:["Solid","ثابت"],gradient:["Gradient","متدرج"],system:["System","النظام"],jakarta:["Plus Jakarta Sans","جاكرتا"],tajawal:["Tajawal","تجوال"],serif:["Serif","خط كلاسيكي"],contain:["Contain (full image)","احتواء"],cover:["Cover","ملء"],center:["Centre","وسط"],top:["Top","أعلى"],bottom:["Bottom","أسفل"],fixed:["Fixed header","رأس ثابت"],static:["Scroll with page","تمرير مع الصفحة"],fade:["Fade","تلاشي"],rise:["Rise","ارتفاع"],zoom:["Zoom","تكبير"],none:["No animation","بدون حركة"],home:["Home","الرئيسية"],subscriptions:["Subscriptions","الاشتراكات"],how:["How it works","طريقة الاستخدام"],about:["About Us","حولنا"],contact:["Contact","اتصل بنا"],complaint:["Complaint","شكوى"],hero:["Banner","الغلاف"],trust:["Trust benefits","مزايا الثقة"],catalog:["Subscription catalog","الكتالوج"],features:["Footer benefits","مزايا التذييل"]};
@@ -85,10 +85,11 @@ export default function AdvancedWebsiteDesign({settings,lang,t,onSave,onUploadDe
     if(typeof ResizeObserver==="undefined"){window.addEventListener("resize",adjust);return()=>window.removeEventListener("resize",adjust);}
     const observer=new ResizeObserver(adjust);observer.observe(el);return()=>observer.disconnect();
   },[previewReady,expanded,device]);
+  useEffect(()=>{publishAdvancedScreen(frame.current,previewId.current,screen);},[screen]);
   const previewUrl=useMemo(()=>{
-    const params=new URLSearchParams({websiteThemePreview:JSON.stringify(snapshotRef.current.websiteTheme),designPreviewId:previewId.current,previewScreen:screen,replayIntro:replay?"1":"0",version:String(replay)});
+    const params=new URLSearchParams({websiteThemePreview:JSON.stringify(snapshotRef.current.websiteTheme),designPreviewId:previewId.current,previewScreen:"storefront",replayIntro:replay?"1":"0",version:String(replay)});
     return import.meta.env.BASE_URL+"?"+params.toString();
-  },[screen,replay]);
+  },[replay]);
   function removePending(section,key){
     const slot=section+"."+key,old=pending.current.get(slot);
     if(old){URL.revokeObjectURL(old.url);pending.current.delete(slot);}
@@ -217,10 +218,10 @@ export default function AdvancedWebsiteDesign({settings,lang,t,onSave,onUploadDe
       </div>
       <div className="theme-panel design-preview-panel">
         <div className="website-theme-preview-heading"><h2>{say(lang,"Live website preview","معاينة الموقع مباشرة")}</h2><button type="button" className="btn btn-ghost" onClick={()=>setExpanded(v=>!v)}>{expanded?say(lang,"Back to controls","العودة للإعدادات"):say(lang,"Expand preview","توسيع المعاينة")}</button><div className="theme-tabs">{["desktop","tablet","mobile"].map(v=><button type="button" key={v} className="btn btn-ghost" aria-pressed={device===v} onClick={()=>setDevice(v)}>{label(lang,v)}</button>)}</div></div>
-        <label className="theme-quick-label">{say(lang,"Preview screen","شاشة المعاينة")}<select value={screen} onChange={e=>{setScreen(e.target.value);setReplay(0);}}>{[["storefront","Storefront"],["login","Admin login"],["about","About Us"],["complaint","Complaint"]].map(([v,en])=><option value={v} key={v}>{en}</option>)}</select></label>
+        <label className="theme-quick-label">{say(lang,"Preview screen","شاشة المعاينة")}<select value={screen} onChange={e=>setScreen(e.target.value)}>{[["storefront","Storefront"],["login","Admin login"],["about","About Us"],["complaint","Complaint"]].map(([v,en])=><option value={v} key={v}>{en}</option>)}</select></label>
         <button type="button" className="btn btn-ghost" disabled={!extra.websiteTheme.introEnabled} onClick={()=>{storeAdvancedPreview(previewId.current,snapshot);setScreen("storefront");setReplay(n=>n+1);}}>{say(lang,"Replay Opening Animation","إعادة حركة الافتتاح")}</button>
         <p className="theme-hint">{say(lang,"Actual website in a read-only iframe. Scroll and open menus, cart and dialogs. Draft values are never saved until Save & Apply.","معاينة فعلية للقراءة فقط، لا تحفظ المسودة قبل التطبيق.")}</p>
-        {previewReady&&<div ref={viewport} className={"website-theme-frame-wrap design-frame is-"+device} style={{height:Math.round(simulated[1]*scale)+"px"}}><iframe ref={frame} style={{width:simulated[0]+"px",height:simulated[1]+"px",minHeight:0,transform:"scale("+scale+")",transformOrigin:"top left"}} title={say(lang,"Advanced live design preview","معاينة التصميم المتقدم")} src={previewUrl} sandbox="allow-scripts allow-same-origin" referrerPolicy="same-origin" onLoad={()=>publishAdvancedPreview(frame.current,previewId.current,snapshotRef.current)}/></div>}
+        {previewReady&&<div ref={viewport} className={"website-theme-frame-wrap design-frame is-"+device} style={{height:Math.round(simulated[1]*scale)+"px"}}><iframe ref={frame} style={{width:simulated[0]+"px",height:simulated[1]+"px",minHeight:0,transform:"scale("+scale+")",transformOrigin:"top left"}} title={say(lang,"Advanced live design preview","معاينة التصميم المتقدم")} src={previewUrl} sandbox="allow-scripts allow-same-origin" referrerPolicy="same-origin" onLoad={()=>{publishAdvancedPreview(frame.current,previewId.current,snapshotRef.current);publishAdvancedScreen(frame.current,previewId.current,screen);}}/></div>}
       </div>
     </div>
   </section>;

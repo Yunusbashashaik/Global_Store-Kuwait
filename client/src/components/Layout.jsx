@@ -1,3 +1,4 @@
+import { readAdvancedScreenMessage } from "../lib/websiteDesignPreview.js";
 import { DESIGN_NAV_ITEMS, localizedDesignText } from "@shared/websiteDesign.js";
 import { UiIcon } from "./UiIcon.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -68,6 +69,24 @@ export default function Layout({ lang, setLang, t }) {
   const langRef = useRef(null);
   const shellRef = useRef(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const [previewScreen,setPreviewScreen]=useState(websiteThemePreview?.screen||"storefront");
+  const previewScreenRef=useRef(websiteThemePreview?.screen||"storefront");
+  useEffect(()=>{
+    if(!websiteThemePreview?.designId)return;
+    const onScreen=event=>{
+      const next=readAdvancedScreenMessage(event,websiteThemePreview.designId);
+      if(!next||next===previewScreenRef.current)return;
+      previewScreenRef.current=next;
+      setPreviewScreen(next);
+      setModal(next==="about"?"about":next==="complaint"?"complaint":null);
+      setAdminOpen(next==="login");
+      setCartOpen(false);setMenuOpen(false);setSubsOpen(false);setLangOpen(false);
+      if(next!=="storefront")setEntrance(false);
+    };
+    window.addEventListener("message",onScreen);
+    return()=>window.removeEventListener("message",onScreen);
+  },[]);
+
   const activeNav = modal || (!isHome ? "complaint" : location.hash ? "subscriptions" : activeSection);
   useScrollMotion(shellRef);
   const { totalItems } = useCart();
@@ -571,7 +590,7 @@ export default function Layout({ lang, setLang, t }) {
         </GlassModal>
       ) : null}
 
-      {(!websiteThemePreview || websiteThemePreview.screen==="login") && <AdminPanel previewOnly={Boolean(websiteThemePreview)} open={adminOpen} onClose={() => setAdminOpen(false)} t={t} />}
+      {(!websiteThemePreview || previewScreen==="login") && <AdminPanel previewOnly={Boolean(websiteThemePreview)} open={adminOpen} onClose={() => setAdminOpen(false)} t={t} />}
     </div>
     </>
   );
