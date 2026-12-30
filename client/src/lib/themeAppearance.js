@@ -1,10 +1,14 @@
 import { CARD_THEMES, DEFAULT_CARD_THEME, normalizeCardTheme, normalizeFooterTheme, isOriginalTheme } from "@shared/themeCustomization.js";
 
 const geometry = new Set(["layout","sizeMode","width","height"]);
+export function hasCardVisualOverrides(value) {
+  const theme = normalizeCardTheme(value);
+  return Object.keys(DEFAULT_CARD_THEME).some(key => !geometry.has(key) && theme[key] !== DEFAULT_CARD_THEME[key]);
+}
 export function cardAppearance(value) {
   const theme = normalizeCardTheme(value);
   const palette = CARD_THEMES.find(item => item.id === theme.theme).colors;
-  const changed = Object.keys(DEFAULT_CARD_THEME).some(key => !geometry.has(key) && theme[key] !== DEFAULT_CARD_THEME[key]);
+  const changed = hasCardVisualOverrides(theme);
   const accent = theme.color === "theme" ? theme.colorValue : "var(--brand)";
   const p1 = theme.theme === "original" ? accent : palette[0];
   const p2 = theme.theme === "original" ? accent : palette[1];
@@ -23,6 +27,9 @@ export function cardAppearance(value) {
       "--theme-card-glow": theme.glowStrength / 100,
       "--theme-card-glow-radius": 3 + theme.glowStrength * 0.22 + "px",
       "--theme-card-transparency": (100-theme.transparency) / 500,
+      // A higher glass transparency means less material covering the wallpaper.
+      "--theme-card-material": Math.max(12, Math.round(60 - theme.transparency * .68)) + "%",
+      "--theme-card-sheen-strength": Math.round(6 + theme.brightness * .12) + "%",
     },
   };
 }
