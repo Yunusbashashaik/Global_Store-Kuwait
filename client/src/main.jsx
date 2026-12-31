@@ -16,6 +16,7 @@ import "./card-glass.css";
 import "./advanced-website-design.css";
 import "./advanced-design-editor.css";
 import "./kuwait-design-adapter.css";
+import "./scroll-performance.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

@@ -1,0 +1,37 @@
+/* The three-colour gradient perimeter and frosted backdrop stay exactly in
+   place during native scrolling. Pause moving paint, not the glass layer:
+   switching 42 backdrop-filter compositing surfaces on/off costs more than
+   leaving them stable. */
+html body .home-main .card.service-card.neon-subscription .card-border-glow-main,
+html body .home-main .card.service-card.neon-subscription .card-border-glow-tail{
+  /* The static multicolour frame and existing card halo supply the glow.
+     Avoid applying an expensive SVG drop-shadow to every animated dash. */
+  filter:none!important;
+}
+html[data-ui-scrolling] body .home-main .card.service-card.neon-subscription .card-border-glow rect,
+html body .home-main .card.service-card.neon-subscription[data-card-offscreen="true"]::before,
+html[data-ui-scrolling] body .home-main .card.service-card.neon-subscription::before{
+  animation-play-state:paused!important;
+}
+html[data-ui-scrolling] body .site-header .brand-mark-wrap::after,
+html[data-ui-scrolling] body .site-header .brand-wordmark,
+html[data-ui-scrolling] body .site-header .brand-wordmark span{
+  animation-play-state:paused!important;
+}
+/* Keep the current footer scene and all user-provided motion settings.
+   Off-screen and active-scroll animation frames can safely sleep. */
+html:is([data-website-theme],:not([data-website-theme])) body .app-shell footer.site-footer[data-footer-offscreen="true"]::before,
+html body footer.site-footer[data-footer-offscreen="true"] :is(.custom-footer-atmosphere *,.website-footer-atmosphere *,.footer-developer-name),
+html body footer.site-footer[data-footer-offscreen="true"] .brand-mark-wrap::after,
+html[data-ui-scrolling] body .app-shell footer.site-footer::before,
+html[data-ui-scrolling] body footer.site-footer :is(.custom-footer-atmosphere *,.website-footer-atmosphere *,.footer-developer-name),
+html[data-ui-scrolling] body footer.site-footer .brand-mark-wrap::after{
+  animation-play-state:paused!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html:is([data-website-theme],:not([data-website-theme])) body .app-shell footer.site-footer[data-footer-motion]::before,
+  html body footer.site-footer[data-footer-motion] :is(.custom-footer-atmosphere *,.website-footer-atmosphere *,.footer-developer-name),
+  html body footer.site-footer[data-footer-motion] .brand-mark-wrap::after{
+    animation:none!important;
+  }
+}

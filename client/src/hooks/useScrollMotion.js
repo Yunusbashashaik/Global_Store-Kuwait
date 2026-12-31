@@ -56,18 +56,34 @@ export default function useScrollMotion(rootRef) {
     resizeHeader();
     const resize = typeof ResizeObserver === "function" ? new ResizeObserver(resizeHeader) : null;
     if (header) resize?.observe(header);
-    let past;
-    const onScroll = () => {
+    let past, scrolling = false, idleTimer;
+    const setScrolling = active => {
+      if (scrolling === active) return;
+      scrolling = active;
+      document.documentElement.toggleAttribute("data-ui-scrolling", active);
+      // Seasonal canvas also sleeps while the compositor handles native scrolling.
+      window.dispatchEvent(new Event("gs:scrollstate"));
+    };
+    const syncHeader = () => {
       const next = window.scrollY > 0;
       if (past !== next) { past = next; header?.classList.toggle("is-scrolled", next); }
     };
-    onScroll();
+    const onScroll = () => {
+      syncHeader();
+      setScrolling(true);
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => setScrolling(false), 320);
+    };
+    syncHeader();
     window.addEventListener("scroll", onScroll, { passive:true });
     return () => {
-      reveal?.disconnect(); viewport?.disconnect(); resize?.disconnect(); mutations.disconnect();
+      reveal?.disconnect(); viewport?.disconnect(); footerObserver?.disconnect(); resize?.disconnect(); mutations.disconnect();
       observed.forEach(el=>delete el.dataset.cardOffscreen); observed.clear();
+      if (footer) delete footer.dataset.footerOffscreen;
       reduced.removeEventListener("change",onMotionChange);
       window.removeEventListener("scroll",onScroll);
+      window.clearTimeout(idleTimer);
+      setScrolling(false);
     };
   }, [rootRef]);
 }
